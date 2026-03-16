@@ -1,9 +1,9 @@
 # Usage
 For a demo run:
 ```
-python3 ./Environment.py
+python3 ./main.py
 ```
-You will see a succession of states showing how the agent moves through a sample environment
+You will see a succession of states showing how the agent moves through a sample environment. The agent used has perfect knowledge and uses depth first search to plan an efficient route
 
 # Files
 
@@ -25,6 +25,14 @@ The showMap function prints the ascii art of the environment for easy viewing.
 
 The performAction function takes an input from the agent and updates the state of the environment accordingly.
 
+## Agent.py
+Implements different types of agents to interact with the environment.
+- Agent: effectively a parent class but also a funcitonal agent, moves are choosen randomly
+- DFSAgent: has perfect knowledge of how the environment behaves and uses depth first search to plan the most efficient route
+
+## main.py
+Entry point to the program. Shows how to test an agent on some environment
+
 # TODO
 
 ## Developing Environment
@@ -37,9 +45,9 @@ The performAction function takes an input from the agent and updates the state o
 - logging system
 
 ## Agents
-- Andrew uploads existing framework for an agent acting on the environment
 - Determine what types of agents we will make (based on env. features)
-    - random
+    - random 
+        - already implemented
     - rule based (knowing subset of rules)
     - rule based (full rules)
     - rule based (no rules, learning)
