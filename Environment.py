@@ -19,13 +19,14 @@ class Environment:
 
         #Find the coordinates of the agent/person (id = 1) in the map
         self.agentCoordiantes = [0,0]
-        for i,row in enumerate(idMap):
-            for j,val in enumerate(row):
+        self.updateCoordinates()
+
+    def updateCoordinates(self):
+        for i,row in enumerate(self.tileMap):
+            for j,val in enumerate([t.getId() for t in row]):
                 if val == 1:
                     self.agentCoordinates = [j, i]
                     break
-
-                
 
     def showMap(self):
         mapSize = 7
@@ -53,6 +54,47 @@ class Environment:
         mapStr += "   0   1   2   3   4   5   6\n"
         
         print(mapStr)
+
+    #force agent to move to some location
+    def translateAgent(self, newCoord):
+        self.tileMap[self.agentCoordinates[1]][self.agentCoordinates[0]] = EmptyTile()
+        self.tileMap[newCoord[1]][newCoord[0]] = PersonTile()
+        self.updateCoordinates()
+        
+
+    #TODO: all of the environment rules are encoded in this function
+    def performAction(self, action: str):
+
+        #check valid action
+        try:
+            #action must be up down left right
+            if action.lower() not in ["u","d","l","r"]:
+                print("Invalid Action!")
+                return
+        except:
+            print("Invalid Action type!")
+            return
+
+        agentX = self.agentCoordinates[0]
+        agentY = self.agentCoordinates[1]
+
+        #TODO: this is a naive implementation for demonstration
+        match action.lower():
+            case "u":
+                #move up
+                self.translateAgent([agentX, agentY-1])
+            case "d":
+                #move down
+                self.translateAgent([agentX, agentY+1])
+            case "l":
+                #move left
+                self.translateAgent([agentX-1, agentY])
+            case "r":
+                #move right
+                self.translateAgent([agentX+1, agentY])
+
+
+
         
 
 if __name__ == "__main__":
@@ -69,4 +111,12 @@ if __name__ == "__main__":
     myEnv = Environment(l)
 
     myEnv.showMap()
-    print(myEnv.agentCoordinates)
+
+    myEnv.performAction("u")
+    myEnv.showMap()
+    myEnv.performAction("d")
+    myEnv.showMap()
+    myEnv.performAction("l")
+    myEnv.showMap()
+    myEnv.performAction("r")
+    myEnv.showMap()
