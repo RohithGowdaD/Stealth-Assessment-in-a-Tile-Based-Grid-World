@@ -75,10 +75,8 @@ class RockTile(Tile):
 
     #if you have a drill you can drill through the rock
     def condBehave(self, state):
-        print("rock cond b", state)
         if state == "drill":
             self.collision = False
-        print("Rock collision: ", self.collision)
 
 class WallTile(Tile):
     def __init__(self):

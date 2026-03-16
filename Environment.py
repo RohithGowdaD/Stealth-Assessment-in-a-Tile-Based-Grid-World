@@ -7,6 +7,7 @@ class Environment:
     def __init__(self, idMap: List[List[int]]):
         self.log = []
         self.movesUsed = 0
+        self.mapSize = 7
         tileMap = []
         for l in idMap:
             row = []
@@ -30,7 +31,7 @@ class Environment:
                     break
 
     def showMap(self):
-        mapSize = 7
+        mapSize = self.mapSize 
         # ensure the map is 7x7
         if (len(self.tileMap) != mapSize) or (not all([len(x)==mapSize for x in self.tileMap])):
             print("Map size out of bounds")
@@ -69,6 +70,12 @@ class Environment:
         mapX = newCoord[1]
         mapY = newCoord[0]
 
+        #bump if moving OOB
+        if mapX < 0 or mapY < 0 or mapX > self.mapSize or mapY > self.mapSize:
+            #TODO replace below with log bumping into a wall
+            print("bump")
+            return
+
         destTile = self.tileMap[mapX][mapY]
 
         #if the tile has conditional behavior berform it
@@ -90,6 +97,7 @@ class Environment:
 
     #TODO: all of the environment rules are encoded in this function
     def performAction(self, action: str):
+        self.movesUsed += 1
 
         #check valid action
         try:
