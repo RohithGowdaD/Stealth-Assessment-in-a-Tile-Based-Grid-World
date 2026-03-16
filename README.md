@@ -1,10 +1,36 @@
+# Usage
+For a demo run:
+```
+python3 ./Environment.py
+```
+You will see a succession of states showing how the agent moves through a sample environment
+
+# Files
+
+## Tile.py
+Defines the tile class. Each tile represents a square on the grid the agent must navigage. individual tile types are defined as subclasses of the main Tile class, a dictionary maps the ids to the classes for easy use. Each tile has a:
+- name
+- id number
+- image: visual representation with ascii art
+- conditional behavior: a function that the tile will perform when the agent tries to walk on it. Takes the agent's state as an argument. Does nothing by default.
+- state change: a state that the agent will have after walking on the tile. If null the agent's state will not be changed.
+- collision: a boolean value. If true, the agent will not move if it attemtps to walk on this tile. May be modified in the conditional behavior.
+
+## Environment.py
+Implements the environment class that contains all information about the environment.
+- a 7x7 nested list of tiles representing the map
+- the agent's state and location
+- the number of inputs made by the agent so far, goal is to minimize
+The showMap function prints the ascii art of the environment for easy viewing.
+
+The performAction function takes an input from the agent and updates the state of the environment accordingly.
+
 # TODO
 
 ## Developing Environment
-- Andrew uploads existing framework for updating state based on inputs
-- Determine all the features that will be included
-- implement rule based logic for each feature
-- desing scenarios for each rule that...
+- brainstorm ideas for "tiles" with interesting behavior
+- implement tile class and rule based logic for each tile type
+- desing scenarios (environment maps) for each rule that...
     - do not involve the rule in any solution
     - invovle the rule in the optimal solution, but have alternatives
     - involve the rule in every solution

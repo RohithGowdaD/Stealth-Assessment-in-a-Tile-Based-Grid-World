@@ -89,8 +89,11 @@ class WallTile(Tile):
 
         #cannot walk through walls
         self.collision = True
+
 '''
-other ideas for tiles
+brainstorm - other ideas for tiles
+As it is there is no way to reconstruct a tile the agent walks over, once they leave a tile it is set to empty. This keeps the environment fully observable as otherwise you would not know what the agent is standing on until it moves. We could change this if necessary for more interesting tiles.
+
 - a different lock-key relationship like drill-rock have
 - a tile you have to bump several times to go through, it shows a number counting down
 - a pair of tiles that lets you teleport across the map from one to the other
@@ -99,7 +102,8 @@ other ideas for tiles
 - a tile that, when stepped on, causes some other tiles in the map to move
     - an impassible, but moveable wall
     - tile to indicate where the wall will move to
-
+- tile that makes you go in all the way in one direction until you hit a wall/pit
+- single use item: similar to drill but state is back to None on the conditional effect use
 '''
 
 tileDict = {
