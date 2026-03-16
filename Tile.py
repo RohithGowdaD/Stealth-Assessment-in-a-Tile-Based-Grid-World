@@ -10,6 +10,16 @@ class Tile:
         self.tileId: int = tileId
         self.image: str = image
 
+        #boolean, False if you can walk on it
+        self.collision = False
+        #returns the new agent state after passing this tile
+        self.stateChange = None
+        
+    #a function that does different things deppending on users state
+    #nothing by default
+    def condBehave(self, state):
+        return
+
     #to easily print lines we will print the top row of each tile first
     #followed by other rows. Rows are separated for printing
 
@@ -33,8 +43,70 @@ class PersonTile(Tile):
         image = "_0_!|!/ \\"
         super().__init__(name, tileId, image)
 
+class GoalTile(Tile):
+    def __init__(self):
+        name = "goal"
+        tileId = 2
+        image = "<|  | _|_"
+        super().__init__(name, tileId, image)
+
+        #if you reach the goal you win
+        self.stateChange = "win!"
+
+class DrillTile(Tile):
+    def __init__(self):
+        name = "drill"
+        tileId = 3
+        image = " ^ [_] U "
+        super().__init__(name, tileId, image)
+
+        #pick up the drill
+        self.stateChange = "drill"
+
+class RockTile(Tile):
+    def __init__(self):
+        name = "rock"
+        tileId = 4 
+        image = "/­\\| |\\_/"
+        super().__init__(name, tileId, image)
+
+        #cannot walk through a rock
+        self.collision = True
+
+    #if you have a drill you can drill through the rock
+    def condBehave(self, state):
+        print("rock cond b", state)
+        if state == "drill":
+            self.collision = False
+        print("Rock collision: ", self.collision)
+
+class WallTile(Tile):
+    def __init__(self):
+        name = "wall"
+        tileId = 5
+        image = "___|X|___"
+        super().__init__(name, tileId, image)
+
+        #cannot walk through walls
+        self.collision = True
+'''
+other ideas for tiles
+- a different lock-key relationship like drill-rock have
+- a tile you have to bump several times to go through, it shows a number counting down
+- a pair of tiles that lets you teleport across the map from one to the other
+- a pit that sets your state to loss and ends the map
+- a tool that changes your state to reverse the directions you move, up makes you go down, etc.
+- a tile that, when stepped on, causes some other tiles in the map to move
+    - an impassible, but moveable wall
+    - tile to indicate where the wall will move to
+
+'''
 
 tileDict = {
     0:EmptyTile,
-    1:PersonTile
+    1:PersonTile,
+    2:GoalTile,
+    3:DrillTile,
+    4:RockTile,
+    5:WallTile,
 }

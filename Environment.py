@@ -1,10 +1,11 @@
 from typing import List
-from Tile import EmptyTile, PersonTile, tileDict
+from Tile import *
 
 class Environment:
     #maps tile Ids to their classes
 
     def __init__(self, idMap: List[List[int]]):
+        self.log = []
         self.movesUsed = 0
         tileMap = []
         for l in idMap:
@@ -54,12 +55,37 @@ class Environment:
         mapStr += "   0   1   2   3   4   5   6\n"
         
         print(mapStr)
+    
+    def getMap(self):
+        return self.tileMap
 
     #force agent to move to some location
     def translateAgent(self, newCoord):
         self.tileMap[self.agentCoordinates[1]][self.agentCoordinates[0]] = EmptyTile()
         self.tileMap[newCoord[1]][newCoord[0]] = PersonTile()
         self.updateCoordinates()
+
+    def tryMove(self, newCoord):
+        mapX = newCoord[1]
+        mapY = newCoord[0]
+
+        destTile = self.tileMap[mapX][mapY]
+
+        #if the tile has conditional behavior berform it
+        destTile.condBehave(self.agentState)
+
+        if destTile.collision:
+            #cannot go through collision
+            #TODO replace below with log bumping into a wall
+            print("bump")
+            return
+
+        if destTile.stateChange:
+            self.agentState = destTile.stateChange
+
+        self.translateAgent(newCoord)
+
+
         
 
     #TODO: all of the environment rules are encoded in this function
@@ -79,19 +105,21 @@ class Environment:
         agentY = self.agentCoordinates[1]
 
         #TODO: this is a naive implementation for demonstration
+        #TODO: update self.log with necessary info
+            #may create a LogEntry class for better organization
         match action.lower():
             case "u":
                 #move up
-                self.translateAgent([agentX, agentY-1])
+                self.tryMove([agentX, agentY-1])
             case "d":
                 #move down
-                self.translateAgent([agentX, agentY+1])
+                self.tryMove([agentX, agentY+1])
             case "l":
                 #move left
-                self.translateAgent([agentX-1, agentY])
+                self.tryMove([agentX-1, agentY])
             case "r":
                 #move right
-                self.translateAgent([agentX+1, agentY])
+                self.tryMove([agentX+1, agentY])
 
 
 
@@ -100,23 +128,21 @@ class Environment:
 if __name__ == "__main__":
     # test class implementation
     l = [
-            [0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0],
-            [0,0,0,0,1,0,0],
+            [2,0,0,0,0,0,0],
+            [0,5,4,4,0,0,0],
+            [0,5,0,4,4,4,4],
+            [0,5,0,3,0,0,0],
+            [0,5,0,0,1,0,0],
+            [0,5,0,0,0,0,0],
             [0,0,0,0,0,0,0],
         ]
     myEnv = Environment(l)
 
     myEnv.showMap()
 
-    myEnv.performAction("u")
-    myEnv.showMap()
-    myEnv.performAction("d")
-    myEnv.showMap()
-    myEnv.performAction("l")
-    myEnv.showMap()
-    myEnv.performAction("r")
-    myEnv.showMap()
+    moveList = ["l", "l", "l", "u", "u", "u", "u", "d" , "r", "u","u","u","l","l","l"]
+
+    for m in moveList:
+        myEnv.performAction(m)
+        myEnv.showMap()
+
