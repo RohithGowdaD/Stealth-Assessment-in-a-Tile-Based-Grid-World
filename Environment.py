@@ -35,8 +35,10 @@ class Environment:
             return
 
         #if map is the correct size
+        mapStr = f"State:{self.agentState},Moves Used:{self.movesUsed}, Coordinates[{self.agentCoordinates[0]},{self.agentCoordinates[1]}]\n" 
+
         rowBorder = " " + "-"*29 + "\n"
-        mapStr = rowBorder
+        mapStr += rowBorder
 
         for i,row in enumerate(self.tileMap):
             l1 = " |"
