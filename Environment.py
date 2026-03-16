@@ -1,46 +1,58 @@
 from typing import List
+from Tile import EmptyTile, PersonTile, tileDict
 
-class Tile:
-    # represents one square on the environment map
+class Environment:
+    #maps tile Ids to their classes
 
-    #name and id identify the tile for functionality
-    #image is exactly 9 characters - 3x3 tile on the map
-    def __init__(self, name: str, tileId: int, image: str):
-        self.name: str = name
-        self.tileId: int = tileId
-        self.image: str = image
+    def __init__(self, idMap: List[List[int]]):
+        self.movesUsed = 0
+        tileMap = []
+        for l in idMap:
+            row = []
+            for tileId in l:
+                tileClass = tileDict[tileId]
+                row.append(tileClass())
+            tileMap.append(row)
+        self.tileMap = tileMap
 
-    #to easily print lines we will print the top row of each tile first
-    #followed by other rows. Rows are separated for printing
+        self.agentState = ""
 
-    def getImage(self):
-        return self.image[:3], self.image[3:6], self.image[6:9]
+    def showMap(self):
+        mapSize = 7
+        # ensure the map is 7x7
+        if (len(self.tileMap) != mapSize) or (not all([len(x)==mapSize for x in self.tileMap])):
+            print("Map size out of bounds")
+            return
 
-    def getName(self):
-        return self.name
-    def getId(self):
-        return self.tileId
+        #if map is the correct size
+        rowBorder = "-"*29 + "\n"
+        mapStr = rowBorder
 
-#Use subclasses to represent different possible tile types
-class emptyTile(Tile):
-    def __init__(self):
-        super().__init__("blank", 0, "         ")
-
-class personTile(Tile):
-    def __init__(self):
-        name = "person"
-        tileId = 1
-        image = "_0_!|!/ \\"
-        super().__init__(name, tileId, image)
-
+        for row in self.tileMap:
+            l1 = "|"
+            l2 = "|"
+            l3 = "|"
+            for tile in row:
+                i1, i2, i3 = tile.getImage()
+                l1 += i1 + "|"
+                l2 += i2 + "|"
+                l3 += i3 + "|"
+            mapStr += l1 + "\n" + l2 + "\n" + l3 + "\n" + rowBorder
+        
+        print(mapStr)
+        
 
 if __name__ == "__main__":
     # test class implementation
-    myTile = emptyTile()
-    myTile2 = personTile()
+    l = [
+            [0,0,0,0,0,0,0],
+            [0,0,0,0,1,0,0],
+            [0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0],
+            [0,1,0,0,0,0,0],
+            [0,0,0,0,0,1,0],
+            [0,0,0,1,0,0,0],
+        ]
+    myEnv = Environment(l)
 
-    for tile in [myTile, myTile2]:
-        print(tile.getName(), tile.getId())
-        l1, l2, l3 = tile.getImage()
-        print(l1, l2, l3, sep="\n")
-
+    myEnv.showMap()
