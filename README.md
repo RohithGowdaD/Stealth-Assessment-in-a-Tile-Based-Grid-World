@@ -3,7 +3,7 @@ For a demo run:
 ```
 python3 ./main.py
 ```
-You will see a succession of states showing how the agent moves through a sample environment. The agent used has perfect knowledge and uses depth first search to plan an efficient route
+You will see a succession of states showing how the agent moves through a sample environment. The agent used has perfect knowledge and uses depth first search to plan an efficient route. A log of the run will be generated uner logs/env\_1\_test.txt
 
 # Files
 
@@ -31,7 +31,7 @@ Implements different types of agents to interact with the environment.
 - DFSAgent: has perfect knowledge of how the environment behaves and uses depth first search to plan the most efficient route
 
 ## main.py
-Entry point to the program. Shows how to test an agent on some environment
+Entry point to the program. Shows how to test an agent on some environment. Creates a logger that is passed to the environment to create logs. Logger can be configured to write to specific files.
 
 # TODO
 
@@ -42,7 +42,7 @@ Entry point to the program. Shows how to test an agent on some environment
     - do not involve the rule in any solution
     - invovle the rule in the optimal solution, but have alternatives
     - involve the rule in every solution
-- logging system
+- if necessary, add other things to the logger that could be useful in determining agent knowledge such as coordinates after a move, distance from goal, and state.
 
 ## Agents
 - Determine what types of agents we will make (based on env. features)

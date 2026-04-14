@@ -4,13 +4,15 @@ agent: DFS total knowledge agent
 map:tileMaps/env_1.txt
 environment created...
 -----------
+performed action: l
+performed action: l
 performed action: u
+performed action: r
+performed action: u
+drilled through a rock
 performed action: l
 performed action: u
 drilled through a rock
 performed action: u
-drilled through a rock
-performed action: u
-performed action: l
 performed action: l
 performed action: l
