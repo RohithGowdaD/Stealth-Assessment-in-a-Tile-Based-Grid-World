@@ -13,10 +13,17 @@ class Agent:
     def predictState(self, action, Env):
         return Env
 
+    #declar what type of agent you are
+    def identify(self):
+        return "random choice agent"
+
 #use depth first search to explore move options to find optimal path to the goal
 class DFSAgent(Agent):
     def __init__(self):
         self.moveQueue = []
+
+    def identify(self):
+        return "DFS total knowledge agent"
 
     def chooseAction(self, Env):
         #agent thinks it has total knowlede and its plan will work
@@ -65,6 +72,7 @@ class DFSAgent(Agent):
         #get the actual state to simulate perfect judgement
 
         newEnv = copy.deepcopy(Env)
+        newEnv.setLogging(False) #test actions do not need to be logged
         newEnv.performAction(action)
         return newEnv
         

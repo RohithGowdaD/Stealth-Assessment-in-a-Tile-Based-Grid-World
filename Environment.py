@@ -1,11 +1,13 @@
 from typing import List
 from Tile import *
 
+
 class Environment:
     #maps tile Ids to their classes
 
-    def __init__(self, idMap: List[List[int]]):
-        self.log = []
+    def __init__(self, idMap: List[List[int]], logger):
+        self.logger = logger
+        self.logging = True
         self.movesUsed = 0
         self.mapSize = 7
         tileMap = []
@@ -22,6 +24,11 @@ class Environment:
         #Find the coordinates of the agent/person (id = 1) in the map
         self.agentCoordiantes = [0,0]
         self.updateCoordinates()
+
+        self.logger.log("environment created...")
+
+    def setLogging(self, v:bool):
+        self.logging = v
 
     def updateCoordinates(self):
         for i,row in enumerate(self.tileMap):
@@ -98,6 +105,9 @@ class Environment:
     #TODO: all of the environment rules are encoded in this function
     def performAction(self, action: str):
         self.movesUsed += 1
+
+        if self.logging:
+            self.logger.log("performed action: " + action)
 
         #check valid action
         try:

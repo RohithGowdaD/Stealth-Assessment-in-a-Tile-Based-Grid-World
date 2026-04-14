@@ -19,12 +19,36 @@ def textToMap(fname):
         fh.close()
         return tileMap
 
+class Logger:
+    #store run information for analysis
+    def __init__(self, logFileName: str):
+        self.fileName = logFileName
+        with open(self.fileName, 'w') as fh:
+            fh.write("Begin Log\n----------\n")
+            fh.close()
+
+    def log(self, logText: str):
+        with open(self.fileName, 'a') as fh:
+            fh.write(logText + "\n")
+            fh.close()
+
 def main():
     #Observe the agents performance on some environment
-    myAgent = DFSAgent()
-    tileMap = textToMap("tileMaps/env_1.txt")
+    logger = Logger('logs/env_1_test.txt')
 
-    myEnv = Environment(tileMap)
+    myAgent = DFSAgent()
+    agentName = myAgent.identify()
+    print(agentName)
+    logger.log("agent: " + agentName)
+
+    mapFile = "tileMaps/env_1.txt"
+
+    tileMap = textToMap(mapFile)
+    logger.log("map:" + mapFile) 
+
+    myEnv = Environment(tileMap, logger)
+
+    logger.log("-----------")
 
     myEnv.showMap()
 
