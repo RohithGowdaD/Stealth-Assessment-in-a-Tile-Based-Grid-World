@@ -79,19 +79,21 @@ class Environment:
 
         #bump if moving OOB
         if mapX < 0 or mapY < 0 or mapX > self.mapSize or mapY > self.mapSize:
-            #TODO replace below with log bumping into a wall
-            print("bump")
+            if self.logging:
+                self.logger.log("oob collision caused bump")
             return
 
         destTile = self.tileMap[mapX][mapY]
 
         #if the tile has conditional behavior berform it
-        destTile.condBehave(self.agentState)
+        result = destTile.condBehave(self.agentState)
+        if self.logging and isinstance(result, str) :
+            self.logger.log(result)
 
         if destTile.collision:
             #cannot go through collision
-            #TODO replace below with log bumping into a wall
-            print("bump")
+            if self.logging:
+                self.logger.log("collision caused bump with" + destTile.name)
             return
 
         if destTile.stateChange:
@@ -102,7 +104,7 @@ class Environment:
 
         
 
-    #TODO: all of the environment rules are encoded in this function
+    #all of the environment rules are encoded in this function
     def performAction(self, action: str):
         self.movesUsed += 1
 
@@ -122,9 +124,7 @@ class Environment:
         agentX = self.agentCoordinates[0]
         agentY = self.agentCoordinates[1]
 
-        #TODO: this is a naive implementation for demonstration
-        #TODO: update self.log with necessary info
-            #may create a LogEntry class for better organization
+        #this is a naive implementation for demonstration, more rules could be added
         match action.lower():
             case "u":
                 #move up

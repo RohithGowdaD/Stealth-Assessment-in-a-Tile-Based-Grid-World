@@ -7,7 +7,9 @@ environment created...
 performed action: u
 performed action: l
 performed action: u
+drilled through a rock
 performed action: u
+drilled through a rock
 performed action: u
 performed action: l
 performed action: l

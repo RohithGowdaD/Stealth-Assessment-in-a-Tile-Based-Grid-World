@@ -77,6 +77,7 @@ class RockTile(Tile):
     def condBehave(self, state):
         if state == "drill":
             self.collision = False
+            return "drilled through a rock"
 
 class WallTile(Tile):
     def __init__(self):
