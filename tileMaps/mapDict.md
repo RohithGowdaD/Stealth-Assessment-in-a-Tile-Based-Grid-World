@@ -5,7 +5,9 @@ Tiles
 - Drill
 - Rock
 - Wall
+
 Required Tiles
+
 Optimal Tiles
 - Drill
 - Rock
@@ -16,7 +18,9 @@ Tiles
 - Dynamite
 - Rock
 - Wall
+
 Required Tiles
+
 Optimal Tiles
 - Dynamite
 - Rock
@@ -25,7 +29,9 @@ Optimal Tiles
 ## env\_3
 Tiles
 - Reverse
+
 RequiredTiles
+
 Optimal Tiles
 - Reverse
 
@@ -33,20 +39,26 @@ Optimal Tiles
 Tiles
 - Countdown
 - Wall
+
 RequiredTiles
+
 Optimal Tiles
 - Countdown
 - Wall
 
 ## env\_5
 Tiles
+
 Required Tiles
+
 Optimal Tiles
  
 ## env\_6
 Tiles
 - Rock
+
 Required Tiles
+
 Optimal Tiles
 - Rock
 
@@ -54,7 +66,9 @@ Optimal Tiles
 Tiles
 - Drill
 - Rock
+
 RequiredTiles
+
 OptimalTiles
 - Drill
 - Rock
@@ -63,9 +77,11 @@ OptimalTiles
 Tiles
 - Rock
 - Drill
+
 Required Tiles
 - Rock
 - Drill
+
 Optimal Tiles
 - Rock
 - Drill
@@ -73,7 +89,9 @@ Optimal Tiles
 ## env\_9
 Tiles
 - Wall
+
 Required Tiles
+
 Optimal Tiles
 - Wall
 
@@ -81,8 +99,10 @@ Optimal Tiles
 Tiles
 - Wall
 - Reverse
+
 Required Tiles
 - Reverse
+
 Optimal Tiles
 - Wall
 - Reverse
@@ -91,9 +111,11 @@ Optimal Tiles
 Tiles
 - Rock
 - Dynamite
+
 Required Tiles
 - Rock
 - Dynamite
+
 Optimal Tiles
 - Rock
 - Dynamite
@@ -102,8 +124,10 @@ Optimal Tiles
 Tiles
 - Wall
 - Countdown
+
 Required Tiles
 - Countdown
+
 Optimal Tiles
 - Wall
 - Countdown
