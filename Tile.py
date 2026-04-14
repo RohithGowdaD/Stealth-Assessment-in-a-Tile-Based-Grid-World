@@ -63,6 +63,9 @@ class DrillTile(Tile):
         #pick up the drill
         self.stateChange = "drill"
 
+        def condBehave(self,state):
+            return "picked up drill"
+
 class RockTile(Tile):
     def __init__(self):
         name = "rock"
@@ -78,6 +81,10 @@ class RockTile(Tile):
         if state == "drill":
             self.collision = False
             return "drilled through a rock"
+        if state == "dynamite":
+            self.collision = False
+            self.stateChange = "" #dynamite is used, return to default state
+            return "blasted through a rock"
 
 class WallTile(Tile):
     def __init__(self):
@@ -89,11 +96,24 @@ class WallTile(Tile):
         #cannot walk through walls
         self.collision = True
 
+class DynamiteTile(Tile):
+    def __init__(self):
+        name = "dynamite"
+        tileId = 6
+        image = " | [ ][_]"
+        super().__init__(name, tileId, image)
+
+        self.stateChange = "dynamite"
+        
+        def condBehave(self,state):
+            return "picked up dynamite"
+
+
 '''
 brainstorm - other ideas for tiles
 As it is there is no way to reconstruct a tile the agent walks over, once they leave a tile it is set to empty. This keeps the environment fully observable as otherwise you would not know what the agent is standing on until it moves. We could change this if necessary for more interesting tiles.
 
-- a different lock-key relationship like drill-rock have
+- a different lock-key relationship like drill-rock have (ledge/ladder ?)
 - a tile you have to bump several times to go through, it shows a number counting down
 - a pair of tiles that lets you teleport across the map from one to the other
 - a pit that sets your state to loss and ends the map
@@ -102,7 +122,6 @@ As it is there is no way to reconstruct a tile the agent walks over, once they l
     - an impassible, but moveable wall
     - tile to indicate where the wall will move to
 - tile that makes you go in all the way in one direction until you hit a wall/pit
-- single use item: similar to drill but state is back to None on the conditional effect use
 '''
 
 tileDict = {
@@ -112,4 +131,5 @@ tileDict = {
     3:DrillTile,
     4:RockTile,
     5:WallTile,
+    6:DynamiteTile,
 }
