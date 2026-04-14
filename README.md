@@ -33,6 +33,13 @@ Implements different types of agents to interact with the environment.
 ## main.py
 Entry point to the program. Shows how to test an agent on some environment. Creates a logger that is passed to the environment to create logs. Logger can be configured to write to specific files.
 
+## logs
+Includes txt files created by logger to document the events of each interaction with the environment
+
+## tileMaps
+Includes txt files to save tile maps for reuse. These are converted into lists in main.py to generate tile maps for an environment
+- mapDict.md includes information about each of the map files
+
 # TODO
 
 ## Developing Environment
