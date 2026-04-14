@@ -54,8 +54,11 @@ Entry point to the program. Shows how to test an agent on some environment. Crea
     - case based (subset of cases)
     - case based (no cases, learning)
     - rule based (total perfect knowledge)
+        - DFS (done)
+        - BFS
     - etc.
 - Implement each type of agent
+- Implement BFS search to guarantee the shortest path based on available knowledge
 
 ## Stealth Assessment
 - Design rule based system to infer knowledge concepts from logs

@@ -1,0 +1,15 @@
+Begin Log
+----------
+environment created...
+performed action: u
+reudced count to 2
+collision caused bump withcountdown
+performed action: u
+reudced count to 1
+collision caused bump withcountdown
+performed action: u
+countdown exhausted, tile is passable
+performed action: u
+performed action: l
+performed action: l
+performed action: l

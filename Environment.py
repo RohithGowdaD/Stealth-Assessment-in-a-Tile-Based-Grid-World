@@ -96,7 +96,7 @@ class Environment:
                 self.logger.log("collision caused bump with" + destTile.name)
             return
 
-        if destTile.stateChange:
+        if isinstance(destTile.stateChange,str):
             self.agentState = destTile.stateChange
 
         self.translateAgent(newCoord)
@@ -124,20 +124,22 @@ class Environment:
         agentX = self.agentCoordinates[0]
         agentY = self.agentCoordinates[1]
 
-        #this is a naive implementation for demonstration, more rules could be added
+        moveDir = 1
+        if self.agentState == 'reverse':
+            moveDir = -1
         match action.lower():
             case "u":
                 #move up
-                self.tryMove([agentX, agentY-1])
+                self.tryMove([agentX, agentY-moveDir])
             case "d":
                 #move down
-                self.tryMove([agentX, agentY+1])
+                self.tryMove([agentX, agentY+moveDir])
             case "l":
                 #move left
-                self.tryMove([agentX-1, agentY])
+                self.tryMove([agentX-moveDir, agentY])
             case "r":
                 #move right
-                self.tryMove([agentX+1, agentY])
+                self.tryMove([agentX+moveDir, agentY])
 
 
 

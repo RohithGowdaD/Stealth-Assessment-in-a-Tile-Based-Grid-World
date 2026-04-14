@@ -108,16 +108,41 @@ class DynamiteTile(Tile):
         def condBehave(self,state):
             return "picked up dynamite"
 
+class CountdownTile(Tile):
+    def __init__(self):
+        name = "countdown"
+        tileId = 7
+        self.count = 3
+        image = f"\\ / {self.count} / \\"
+        super().__init__(name,tileId,image)
+        self.collision = True
+
+    def condBehave(self,state):
+        if self.count > 1:
+            self.count -=1
+            self.image = f"\\ / {self.count} / \\" 
+            return "reudced count to " + str(self.count)
+        else:
+            self.collision = False
+            return "countdown exhausted, tile is passable"
+
+class ReverseTile(Tile):
+    def __init__(self):
+        name = "reverse"
+        tileId = 8
+        image = "<--| |-->"
+        super().__init__(name,tileId,image)
+
+        self.stateChange = "reverse"
+        
 
 '''
 brainstorm - other ideas for tiles
 As it is there is no way to reconstruct a tile the agent walks over, once they leave a tile it is set to empty. This keeps the environment fully observable as otherwise you would not know what the agent is standing on until it moves. We could change this if necessary for more interesting tiles.
 
 - a different lock-key relationship like drill-rock have (ledge/ladder ?)
-- a tile you have to bump several times to go through, it shows a number counting down
 - a pair of tiles that lets you teleport across the map from one to the other
 - a pit that sets your state to loss and ends the map
-- a tool that changes your state to reverse the directions you move, up makes you go down, etc.
 - a tile that, when stepped on, causes some other tiles in the map to move
     - an impassible, but moveable wall
     - tile to indicate where the wall will move to
@@ -132,4 +157,6 @@ tileDict = {
     4:RockTile,
     5:WallTile,
     6:DynamiteTile,
+    7:CountdownTile,
+    8:ReverseTile,
 }
