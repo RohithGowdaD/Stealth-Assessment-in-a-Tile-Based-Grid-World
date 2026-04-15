@@ -1,0 +1,24 @@
+Begin Log
+----------
+agent: DFS total knowledge agent (no drill knowledge)
+map:tileMaps/env_1.txt
+environment created...
+-----------
+performed action: u
+performed action: r
+performed action: d
+performed action: d
+performed action: l
+performed action: l
+performed action: u
+performed action: l
+performed action: d
+performed action: d
+performed action: l
+performed action: l
+performed action: u
+performed action: u
+performed action: u
+performed action: u
+performed action: u
+performed action: u

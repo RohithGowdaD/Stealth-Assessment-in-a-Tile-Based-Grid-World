@@ -3,8 +3,6 @@ from Tile import *
 
 
 class Environment:
-    #maps tile Ids to their classes
-
     def __init__(self, idMap: List[List[int]], logger):
         self.logger = logger
         self.logging = True
@@ -25,10 +23,22 @@ class Environment:
         self.agentCoordiantes = [0,0]
         self.updateCoordinates()
 
-        self.logger.log("environment created...")
+        if self.logger:
+            self.logger.log("environment created...")
 
     def setLogging(self, v:bool):
         self.logging = v
+
+    def getIdMap(self):
+        if self.tileMap == "?":
+            return "?"
+        idMap = []
+        for l in self.tileMap:
+            row = []
+            for tile in l:
+                row.append(tile.tileId)
+            idMap.append(row)
+        return idMap
 
     def updateCoordinates(self):
         for i,row in enumerate(self.tileMap):
@@ -41,7 +51,6 @@ class Environment:
         mapSize = self.mapSize 
         # ensure the map is 7x7
         if (len(self.tileMap) != mapSize) or (not all([len(x)==mapSize for x in self.tileMap])):
-            print("Map size out of bounds")
             return
 
         #if map is the correct size
@@ -78,12 +87,17 @@ class Environment:
         mapY = newCoord[0]
 
         #bump if moving OOB
-        if mapX < 0 or mapY < 0 or mapX > self.mapSize or mapY > self.mapSize:
+        if mapX < 0 or mapY < 0 or mapX >= self.mapSize or mapY >= self.mapSize:
             if self.logging:
                 self.logger.log("oob collision caused bump")
             return
 
         destTile = self.tileMap[mapX][mapY]
+
+        #if the tile is an unknown tile then set the tileMap to unkown
+        if destTile.tileId == -1:
+            self.tileMap = "?"
+            return
 
         #if the tile has conditional behavior berform it
         result = destTile.condBehave(self.agentState)
@@ -125,8 +139,10 @@ class Environment:
         agentY = self.agentCoordinates[1]
 
         moveDir = 1
+
         if self.agentState == 'reverse':
             moveDir = -1
+
         match action.lower():
             case "u":
                 #move up

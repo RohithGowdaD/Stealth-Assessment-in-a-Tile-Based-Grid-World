@@ -36,7 +36,7 @@ def main():
     #Observe the agents performance on some environment
     logger = Logger('logs/env_1_test.txt')
 
-    myAgent = DFSAgent()
+    myAgent = DFSAgent(list(tileDict.values()))
     agentName = myAgent.identify()
     print(agentName)
     logger.log("agent: " + agentName)

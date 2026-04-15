@@ -19,8 +19,10 @@ class Agent:
 
 #use depth first search to explore move options to find optimal path to the goal
 class DFSAgent(Agent):
-    def __init__(self):
+    def __init__(self, tileKnowledge):
         self.moveQueue = []
+        #tile knowledge is list of ids of tiles the agent knows the rules for
+        self.tileKnowledge = tileKnowledge 
 
     def identify(self):
         return "DFS total knowledge agent"
@@ -45,7 +47,11 @@ class DFSAgent(Agent):
         moveResults = []
         for move in possibleMoves:
             moveRes = self.predictState(move, Env)
+            
+            if moveRes.tileMap == "?":
+                continue #TODO - could include probabilistic exploration
             #don't retrace steps
+            #TODO - this will not work for the countdown tile must use BFS/A* for perfect performance
             if moveRes.agentCoordinates in locHistory:
                 continue
             moveValue = self.evaluateState(moveRes)
@@ -70,8 +76,11 @@ class DFSAgent(Agent):
     #given a state and an action use knowledge to predict the result
     def predictState(self, action, Env):
         #get the actual state to simulate perfect judgement
+        tileMap = Env.getIdMap()
+        # mark unknown tiles as unknown
+        revisedTileMap = [[-1 if val not in self.tileKnowledge  else val for val in row] for row in tileMap]
 
-        newEnv = copy.deepcopy(Env)
+        newEnv = Environment(revisedTileMap, None)
         newEnv.setLogging(False) #test actions do not need to be logged
         newEnv.performAction(action)
         return newEnv

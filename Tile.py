@@ -134,6 +134,14 @@ class ReverseTile(Tile):
         super().__init__(name,tileId,image)
 
         self.stateChange = "reverse"
+
+class UnknownTile(Tile):
+    def __init__(self):
+        name = "unknown"
+        tileId = -1
+        image = "    ?    "
+        super().__init__(name,tileId,image)
+
         
 
 '''
@@ -147,9 +155,11 @@ As it is there is no way to reconstruct a tile the agent walks over, once they l
     - an impassible, but moveable wall
     - tile to indicate where the wall will move to
 - tile that makes you go in all the way in one direction until you hit a wall/pit
+- tile that gives you a state where you move 2 spaces instead of 1
 '''
 
 tileDict = {
+    -1:UnknownTile,
     0:EmptyTile,
     1:PersonTile,
     2:GoalTile,
