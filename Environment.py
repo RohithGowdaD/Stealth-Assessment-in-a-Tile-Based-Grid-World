@@ -20,7 +20,7 @@ class Environment:
         self.agentState = ""
 
         #Find the coordinates of the agent/person (id = 1) in the map
-        self.agentCoordiantes = [0,0]
+        self.agentCoordinates = [0,0]
         self.updateCoordinates()
 
         if self.logger:
