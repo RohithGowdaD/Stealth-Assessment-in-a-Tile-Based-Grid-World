@@ -49,30 +49,20 @@ Includes txt files to save tile maps for reuse. These are converted into lists i
     - do not involve the rule in any solution
     - invovle the rule in the optimal solution, but have alternatives
     - involve the rule in every solution
-- if necessary, add other things to the logger that could be useful in determining agent knowledge such as coordinates after a move, distance from goal, and state.
 
 ## Agents
-- Determine what types of agents we will make (based on env. features)
-    - random 
-        - already implemented
-    - rule based (knowing subset of rules)
-    - rule based (full rules)
-    - rule based (no rules, learning)
-    - case based (subset of cases)
-    - case based (no cases, learning)
-    - rule based (total perfect knowledge)
-        - DFS (done)
-        - BFS
-    - etc.
-- Implement each type of agent
-- Implement BFS search to guarantee the shortest path based on available knowledge
+- BFS (or A\* if you want) search algorithm
+- CBR Agents
+    - cases are (map + action -> new map) or maybe just (current position, state, tile you walk into -> new position)
+    - determine subsets of cases (map + action -> new map) to know
+    - knows nothing, learns new cases
+- Rule based Agents
+    - determine subsets of rules to test
 
 ## Stealth Assessment
-- Design rule based system to infer knowledge concepts from logs
-- Include explainable output that describes what rule was used to detect the concept.
+- log -> knowledge probabilities
 
 ## Testing
-- Create a framework to test an agent against an environment scenario, gather the logs, and produce a set of knowledge concepts the agent knows
-- Test each agent against each environment scenario, ensuring performance meets expectations
-- Test the rule based system for knowledge concepts for accuracy
-- Develop human testing environment for demonstration
+- Test each agent we created on a series of environments including multiple runs of each environment saving logs
+- send logs to Stealth Assessor, out matrix of probabilities of knowledge items
+- compare to actual knowledge items to report accuracy
