@@ -42,6 +42,32 @@ def distToGoal(idMap):
     Ydistance = abs(p1[1] - p2[1])
     return Xdistance, Ydistance
 
+def wanderTileOdds(tileId,idMap,startX,startY,numMoves):
+    tileLocs = []
+    
+    #Find all locations of the tile
+    for r, row in enumerate(idMap):
+        for c, val in enumerate(row):
+            if val == tileId:
+                tileLocs.append((r,c))
+
+    possibleMoves = range(1,numMoves + 1)
+
+    total = 0
+
+    for l in possibleMoves:
+        for r in possibleMoves:
+            for u in possibleMoves:
+                for d in possibleMoves:
+                    endDest = (startX +l -r, startY + d - u)
+                    if sum([l,u,d,r]) == numMoves and endDest in tileLocs:
+                        total += math.factorial(numMoves) / (math.factorial(l) + math.factorial(r) + math.factorial(u) + math.factorial(d))
+    
+    odds = total / (4**numMoves)
+
+    return odds
+
+
 def updatePathComp(comps,log,idMap):
     #Evidence of pathfinding is how unlikely movement was
     numMoves = getNumMoves(log)
@@ -56,21 +82,14 @@ def updatePathComp(comps,log,idMap):
             #otherwise blame the obstacles, no new evidence
             return comps
     #if agent reached the goal, calc odds of its path
-    #calc x,y dist from agent start to goal
-    xDist, yDist = distToGoal(idMap)
+    startX, startY = 0,0
+    for r, row in enumerate(idMap):
+        for c, val in enumerate(row):
+            if val == 1:
+                startX, startY = r, c
 
-    total = 0
 
-    possibleMoves = range(1,numMoves + 1)
-
-    for l in possibleMoves:
-        for r in possibleMoves:
-            for u in possibleMoves:
-                for d in possibleMoves:
-                    if sum([l,u,d,r]) == numMoves and l - r == xDist and u-d== yDist:
-                        total += math.factorial(numMoves) / (math.factorial(l) + math.factorial(r) + math.factorial(u) + math.factorial(d))
-
-    evidenceProb = total  / (4**numMoves)
+    evidenceProb = wanderTileOdds(2,idMap,startX,startY,numMoves)
 
     #pessimistic success odds
     successGivenPath = 0.9
@@ -100,6 +119,7 @@ def updateOobComp(comps,log,idMap):
     #intelligent agent would not go oob
         comps['oobCollision'] = 0.001
         return comps
+        # more refined method, WIP
         '''
         #find agent starting point
         pAgent = (0,0)
