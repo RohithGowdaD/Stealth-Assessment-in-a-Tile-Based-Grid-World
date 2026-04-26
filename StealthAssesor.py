@@ -97,7 +97,43 @@ def updateOobComp(comps,log,idMap):
     if not hasOobCollision(log):
         return comps
     else:
-        #TODO, calculate prob of oob collision by random agent in num moves observed
+    #intelligent agent would not go oob
+        comps['oobCollision'] = 0.001
+        return comps
+        '''
+        #find agent starting point
+        pAgent = (0,0)
+        for r, row in enumerate(idMap):
+            for c, val in enumerate(row):
+                if val == 1:
+                    pAgent = (r, c)
+        #odds a random agent will go oob from this point in the number of moves
+        nMoves = 0
+        for l in log:
+            nMoves += 1
+            if l == "oob collision caused bump":
+                break
+
+        total = 0
+        
+        possibleMoves = range(1,nMoves+1)
+        for l in possibleMoves:
+            for u in possibleMoves:
+                for d in possibleMoves:
+                    for r in possibleMoves:
+                        xCoord = pAgent[0] - r + l
+                        yCoord = pAgent[1] - u + d
+                        if sum([l,u,d,r]) == nMoves and (xCoord > 6 or xCoord < 0 or yCoord > 6 or yCoord < 0):
+                            total += math.factorial(nMoves) / (math.factorial(l) + math.factorial(r) + math.factorial(u) + math.factorial(d))
+
+
+        probRandCollision = total / (4**nMoves)
+
+        # probability of this outcome knowing oob rule
+        agentMistake = 0.1
+        comps['oobCollision'] = (agentMistake * comps['oobCollision']) / ((agentMistake*comps['oobCollision']) + ((1 - comps['oobCollision'])*probRandCollision))
+        '''
+
         return comps
 
 
@@ -158,7 +194,7 @@ def printComps(comps):
 
 def main():
     print("hello stealth assessment!")
-    log = ["performed action: u"]*6 + ["performed action: l"]*6
+    log = ["performed action: u"]*2 + ["oob collision caused bump"] + ["performed action: u"]*3 + ["performed action: l"]*6
     logs = [log]
 
     finalComps = performAssessment(['tileMaps/env_5.txt'],logs)
