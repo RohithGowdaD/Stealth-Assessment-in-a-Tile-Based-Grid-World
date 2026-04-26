@@ -85,6 +85,8 @@ class RockTile(Tile):
             self.collision = False
             self.stateChange = "" #dynamite is used, return to default state
             return "blasted through a rock"
+        else: 
+            return "bumped a rock"
 
 class WallTile(Tile):
     def __init__(self):
@@ -95,6 +97,9 @@ class WallTile(Tile):
 
         #cannot walk through walls
         self.collision = True
+
+    def condBehvae(self, state):
+        return "bumped a wall"
 
 class DynamiteTile(Tile):
     def __init__(self):

@@ -156,6 +156,55 @@ def updateOobComp(comps,log,idMap):
 
         return comps
 
+def updateRockCollisionComp(comps,log,idMap):
+    for l in log:
+        if l == "bumped a rock":
+            comps["rockCollision"] = 0.01
+
+    return comps
+
+def updateDrillComp(comps, log, idMap):
+    #TODO: assumes drill is always on the gold path if it exists
+
+    #How many moves to pick up the drill?
+    drillMoves = 0
+    rockMoves = 0
+
+    tempMoves = 0
+    for l in log:
+        if l.startswith("performed action:"):
+            tempMoves += 1
+        if l == "picked up drill":
+            drillMoves = tempMoves
+            tempMoves = 0
+        if l == "drilled through a rock":
+            rockMoves = tempMoves
+            break
+
+    if drillMoves == 0 or rockMoves == 0:
+        comps['drill'] = 0.01
+        return comps
+
+    # probability of wandering into a rock after getting the drill
+    startX, startY = 0,0
+    for r, row in enumerate(idMap):
+        for c, val in enumerate(row):
+            if val == 3:
+                startX, startY = r, c
+    wanderRock = wanderTileOdds(4,idMap,startX,startY,rockMoves)
+    
+    prior = comps['drill']
+
+    probDrill = 0.9 * prior / ((0.9*prior) + ((1-prior) * wanderRock))
+
+    if probDrill == 1:
+        probDrill -= 0.01
+
+    comps['drill'] = probDrill
+
+    return comps
+    
+
 
 
 def performAssessment(envFiles,logs):
@@ -190,6 +239,8 @@ def performAssessment(envFiles,logs):
     compToFuncs = {
             "path":[updatePathComp],
             "oobCollision":[updateOobComp],
+            "drill":[updateDrillComp],
+            "rockCollision":[updateRockCollisionComp],
             }
 
     for i,fname in enumerate(envFiles):
@@ -214,10 +265,10 @@ def printComps(comps):
 
 def main():
     print("hello stealth assessment!")
-    log = ["performed action: u"]*2 + ["oob collision caused bump"] + ["performed action: u"]*3 + ["performed action: l"]*6
+    log = ["performed action: l", "performed action: u", "picked up drill", "performed action: u", "drilled through a rock"] + ["performed action: u"]*2 + ["performed action:r"]
     logs = [log]
 
-    finalComps = performAssessment(['tileMaps/env_5.txt'],logs)
+    finalComps = performAssessment(['tileMaps/env_7.txt'],logs)
 
     printComps(finalComps)
 
