@@ -1,0 +1,172 @@
+# Stealth Assessor
+# Input is a environment file name and nested list of logs (may create helper function to process)
+# output is a Dictionary of competence probabilities
+from main import textToMap
+
+
+#convert envFile name to id map and check for testable comps
+def getTestableComps(envFile, idToComp):
+    testables = set(["oobCollision"])
+
+    idMap = textToMap(envFile)
+
+    for row in idMap:
+        for num in row:
+            if num in idToComp.keys():
+                testables.add(idToComp[num])
+
+    return testables
+
+def getNumMoves(log):
+    return  len([l for l in log if l.startswith("performed action:")])
+
+def hasClearPath(idMap):
+    #TODO: perfect agent with no tile knowledge tries to win to verify
+    return True
+
+def distToGoal(idMap):
+    p1 = None
+    p2 = None
+
+    for r, row in enumerate(idMap):
+        for c, val in enumerate(row):
+            if val == 1:
+                p1 = (r,c)
+            elif val == 2:
+                p2 = (r,c)
+
+    if not p1 or not p2:
+        return 0
+
+    Xdistance = abs(p1[0] - p2[0]) 
+    Ydistance = abs(p1[1] - p2[1])
+    return Xdistance, Ydistance
+
+def updatePathComp(comps,log,idMap):
+    #Evidence of pathfinding is how unlikely movement was
+    numMoves = getNumMoves(log)
+
+    #if the agent timed out...
+    if numMoves >= 99:
+        #if clear path agent likely can't path
+        if hasClearPath(idMap):
+            comps["path"] = 0.01
+            return comps
+        else:
+            #otherwise blame the obstacles, no new evidence
+            return comps
+    #if agent reached the goal, calc odds of its path
+    #calc x,y dist from agent start to goal
+    xDist, yDist = distToGoal(idMap)
+
+    total = 0
+
+    possibleMoves = range(1,numMoves + 1)
+
+    for l in possibleMoves:
+        for r in possibleMoves:
+            for u in possibleMoves:
+                for d in possibleMoves:
+                    if sum([l,u,d,r]) == numMoves and l - r == xDist and u-d== yDist:
+                        total += math.factorial(numMoves) / (math.factorial(l) + math.factorial(r) + math.factorial(u) + math.factorial(d))
+
+    evidenceProb = total  / (4**numMoves)
+
+    #pessimistic success odds
+    successGivenPath = 0.9
+
+    #calculate new path prior
+    probPath = (successGivenPath * comps["path"]) / ((successGivenPath * comps["path"]) + (evidenceProb * (1-comps["path"])))
+
+    if probPath == 1:
+        probPath -= 0.0001 #round out for uncertainty
+
+    #update prior and return
+    comps["path"] = probPath
+    
+    return comps
+
+def hasOobCollision(log):
+    for l in log:
+        if l == "oob collision caused bump":
+            return True
+    return False
+
+def updateOobComp(comps,log,idMap):
+    #if logs contain no oobCollision no change
+    if not hasOobCollision(log):
+        return comps
+    else:
+        #TODO, calculate prob of oob collision by random agent in num moves observed
+        return comps
+
+
+
+def performAssessment(envFiles,logs):
+    #prior probabilities of competencies
+    comps = {
+        "path" : 0.5,
+        "rockCollision":0.5,
+        "drill":0.5,
+        "blast":0.5,
+        "wallCollision":0.5,
+        "oobCollision":0.5,
+        "countdown":0.5,
+        "reverseMovement":0.5,
+        "teleport" : 0.5,
+        "pit" : 0.5,
+        "switch" : 0.5,
+        "ice" : 0.5,
+        "speedup" : 0.5
+    }
+
+    #mapping tile ids to the competencies they can be used to test
+    idToComp={
+        2:"path",
+        3:"drill",
+        4:"rockCollision",
+        5:"wallCollision",
+        6:"blast",
+        7:"countdown",
+        8:"reverseMovement",
+    }
+
+    compToFuncs = {
+            "path":[updatePathComp],
+            "oobCollision":[updateOobComp],
+            }
+
+    for i,fname in enumerate(envFiles):
+        idMap = textToMap(fname)
+        testable = getTestableComps(fname, idToComp)
+        for comp in testable:
+            for func in compToFuncs[comp]:
+                # run the update function to get the new prior
+                print("Testing for",comp)
+                comps = func(comps, logs[i], idMap)
+                print(comps)
+
+
+
+    return comps
+
+def printComps(comps):
+    print("Competencies:\n")
+    for k in comps.keys():
+        print(k,":",comps[k])
+
+
+def main():
+    print("hello stealth assessment!")
+    log = ["performed action: u"]*6 + ["performed action: l"]*6
+    logs = [log]
+
+    finalComps = performAssessment(['tileMaps/env_5.txt'],logs)
+
+    printComps(finalComps)
+
+   
+    
+
+if __name__ == "__main__":
+    main()
