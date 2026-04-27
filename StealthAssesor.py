@@ -287,6 +287,49 @@ def updateBlastComp(comps, log, idMap):
 
     return comps
 
+def updateCountdownComp(comps, log, idMap):
+    bump1 = 0
+    bump2 = 0
+    exhaust = 0
+    tempMoves = 0
+
+    for l in log:
+        if l.startswith("performed action:"):
+            tempMoves += 1
+        if l.startswith("reduced count to"):
+            if bump1 > 0:
+                bump2 = tempMoves
+            else:
+                bump1 = tempMoves
+            tempMoves = 0
+        if l.startswith("countdown exhausted"):
+            exhaust = tempMoves
+            break
+    if exhaust == 0:
+        comps['countdown'] = 0.01
+        return comps
+
+    startX, startY = findStart(idMap,1) 
+
+    bumpX, bumpY = findStart(idMap,8)
+
+    bumpY -= 1
+
+    randomExhaust = wanderTileOdds(8,idMap,startX,startY,bump1) * wanderTileOdds(8,idMap,bumpX,bumpY,bump2-bump1) * wanderTileOdds(8,idMap,bumpX,bumpY,exhaust - bump2)
+
+    prior = comps['countdown']
+
+    posterior = 0.9*prior / ((0.9*prior) + (1-prior)*randomExhaust)
+
+    if posterior == 1:
+        posterior -= 0.01
+
+    comps['countdown'] = posterior
+
+    return comps
+
+    
+
 
 def performAssessment(envFiles,logs):
     #prior probabilities of competencies
@@ -324,7 +367,7 @@ def performAssessment(envFiles,logs):
             "rockCollision":[updateRockCollisionComp],
             "wallCollision":[updateWallCollisionComp],
             "blast":[updateBlastComp],
-            "countdown":None,
+            "countdown":[updateCountdownComp],
             "reverseMovement":None,
             }
 
@@ -347,16 +390,16 @@ def printComps(comps):
 
 
 def main():
-    u = "perfromed action: u"
+    u = "performed action: u"
     l = "performed action: l"
     d = "performed action: d"
     r = "performed action: r"
 
-    log = [u,"bumped a wall"]+[d,l,l]+[u]*3+[r]*2
+    log = [u,'reduced count to: 2',u,'reduced count to: 1', u , u,r,r]
 
     logs = [log]
 
-    finalComps = performAssessment(['tileMaps/env_9.txt'],logs)
+    finalComps = performAssessment(['tileMaps/env_4.txt'],logs)
 
     printComps(finalComps)
 
