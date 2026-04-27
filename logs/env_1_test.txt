@@ -8,9 +8,7 @@ performed action: u
 performed action: l
 performed action: l
 performed action: d
-performed action: r
 performed action: d
-performed action: l
 performed action: d
 performed action: l
 performed action: l
