@@ -15,7 +15,7 @@ def textToMap(fname):
                 row = line.split(",")
                 row = [int(n.strip()) for n in row]
                 tileMap.append(row)
-        print("Tile map:\n",tileMap)
+        #print("Tile map:\n",tileMap)
         fh.close()
         return tileMap
 

@@ -30,6 +30,9 @@ Implements different types of agents to interact with the environment.
 - Agent: effectively a parent class but also a funcitonal agent, moves are choosen randomly
 - DFSAgent: has perfect knowledge of how the environment behaves and uses depth first search to plan the most efficient route
 
+## Stealth Assessor
+Provides the perform assessment function which, given a list of environment file names and a list of corresponding log outputs, will return a dictionary with the competencies predictions for each skill.
+
 ## main.py
 Entry point to the program. Shows how to test an agent on some environment. Creates a logger that is passed to the environment to create logs. Logger can be configured to write to specific files.
 
