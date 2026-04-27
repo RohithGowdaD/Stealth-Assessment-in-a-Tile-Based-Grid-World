@@ -1,5 +1,3 @@
-
-
 class Tile:
     # represents one square on the environment map
 
@@ -63,8 +61,8 @@ class DrillTile(Tile):
         #pick up the drill
         self.stateChange = "drill"
 
-        def condBehave(self,state):
-            return "picked up drill"
+    def condBehave(self, state):
+        return "picked up drill"
 
 class RockTile(Tile):
     def __init__(self):
@@ -98,7 +96,7 @@ class WallTile(Tile):
         #cannot walk through walls
         self.collision = True
 
-    def condBehvae(self, state):
+    def condBehave(self, state):
         return "bumped a wall"
 
 class DynamiteTile(Tile):
@@ -109,9 +107,9 @@ class DynamiteTile(Tile):
         super().__init__(name, tileId, image)
 
         self.stateChange = "dynamite"
-        
-        def condBehave(self,state):
-            return "picked up dynamite"
+
+    def condBehave(self, state):
+        return "picked up dynamite"
 
 class CountdownTile(Tile):
     def __init__(self):
@@ -140,8 +138,8 @@ class ReverseTile(Tile):
 
         self.stateChange = "reverse"
 
-        def condBehave(self, state):
-            return "control reversed"
+    def condBehave(self, state):
+        return "control reversed"
 
 class UnknownTile(Tile):
     def __init__(self):

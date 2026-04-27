@@ -172,7 +172,8 @@ if __name__ == "__main__":
             [0,5,0,0,0,0,0],
             [0,0,0,0,0,0,0],
         ]
-    myEnv = Environment(l)
+    myEnv = Environment(l, None)
+    myEnv.setLogging(False)
 
     myEnv.showMap()
 
@@ -181,4 +182,3 @@ if __name__ == "__main__":
     for m in moveList:
         myEnv.performAction(m)
         myEnv.showMap()
-
