@@ -17,6 +17,9 @@ class Environment:
             tileMap.append(row)
         self.tileMap = tileMap
 
+        # Link teleport tile pairs: first two TeleportTiles found are paired together
+        self._linkTeleportTiles()
+
         self.agentState = ""
 
         #Find the coordinates of the agent/person (id = 1) in the map
@@ -25,6 +28,20 @@ class Environment:
 
         if self.logger:
             self.logger.log("environment created...")
+
+    def _linkTeleportTiles(self):
+        """Find all TeleportTile instances and link them in pairs."""
+        portals = []
+        for i, row in enumerate(self.tileMap):
+            for j, tile in enumerate(row):
+                if isinstance(tile, TeleportTile):
+                    portals.append((tile, [j, i]))
+        # link sequentially in pairs: (0,1), (2,3), etc.
+        for k in range(0, len(portals) - 1, 2):
+            tileA, coordA = portals[k]
+            tileB, coordB = portals[k + 1]
+            tileA.linked_coord = coordB
+            tileB.linked_coord = coordA
 
     def setLogging(self, v:bool):
         self.logging = v
@@ -115,8 +132,30 @@ class Environment:
 
         self.translateAgent(newCoord)
 
+        # If the agent just stepped on a teleport tile, warp to the linked coord
+        if isinstance(destTile, TeleportTile) and destTile.linked_coord is not None:
+            self.translateAgent(destTile.linked_coord)
+            if self.logging:
+                lx, ly = destTile.linked_coord
+                self.logger.log(f"teleported to [{lx},{ly}]")
+
 
         
+
+    def getGoalCoordinates(self):
+        """Find the coordinates of the goal tile (id=2) in the map."""
+        for i, row in enumerate(self.tileMap):
+            for j, tile in enumerate(row):
+                if tile.tileId == 2:
+                    return [j, i]
+        return None
+
+    def getDistanceToGoal(self):
+        """Manhattan distance from agent to goal. Returns -1 if goal not found."""
+        goal = self.getGoalCoordinates()
+        if goal is None:
+            return -1
+        return abs(self.agentCoordinates[0] - goal[0]) + abs(self.agentCoordinates[1] - goal[1])
 
     #all of the environment rules are encoded in this function
     def performAction(self, action: str):
@@ -156,6 +195,14 @@ class Environment:
             case "r":
                 #move right
                 self.tryMove([agentX+moveDir, agentY])
+
+        # Log post-action state: coordinates, distance to goal, agent state
+        if self.logging:
+            x, y = self.agentCoordinates
+            dist = self.getDistanceToGoal()
+            self.logger.log(f"coordinates: [{x},{y}]")
+            self.logger.log(f"distance to goal: {dist}")
+            self.logger.log(f"agent state: {self.agentState if self.agentState else 'default'}")
 
 
 

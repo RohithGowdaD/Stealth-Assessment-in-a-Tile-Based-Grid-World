@@ -150,29 +150,74 @@ class UnknownTile(Tile):
 
         
 
+class PitTile(Tile):
+    '''
+    A pit the agent must avoid. Stepping into it sets state to "loss" and ends
+    the run. The agent must learn to route around pits — competency: pit avoidance.
+    ASCII art: a hole in the ground.
+    '''
+    def __init__(self):
+        name = "pit"
+        tileId = 9
+        image = "\\  /|  |/  \\"
+        # trim/pad to exactly 9 chars
+        image = "\\ /|  |/ \\"
+        super().__init__(name, tileId, image)
+        # passable (agent can walk in) but triggers loss
+        self.stateChange = "loss"
+
+    def condBehave(self, state):
+        return "fell into a pit"
+
+
+class TeleportTile(Tile):
+    '''
+    A portal tile. Two TeleportTiles share a linked_coord — stepping on one
+    instantly moves the agent to the other. The Environment.tryMove must handle
+    the actual translation after detecting this tile type.
+
+    Competency: understanding that stepping on a portal moves you elsewhere.
+    Without that knowledge, an agent will treat it as an unknown and avoid it,
+    missing a potential shortcut (or walking into danger on the far side).
+
+    linked_coord is set by the Environment after map construction, not here.
+    '''
+    def __init__(self):
+        name = "teleport"
+        tileId = 10
+        image = "(@)| |(@ )"
+        image = "(@)| |(@)"
+        super().__init__(name, tileId, image)
+        # destination is set externally by the environment
+        self.linked_coord = None
+
+    def condBehave(self, state):
+        return "entered teleport portal"
+
+
 '''
 brainstorm - other ideas for tiles
-As it is there is no way to reconstruct a tile the agent walks over, once they leave a tile it is set to empty. This keeps the environment fully observable as otherwise you would not know what the agent is standing on until it moves. We could change this if necessary for more interesting tiles.
+As it is there is no way to reconstruct a tile the agent walks over, once they
+leave a tile it is set to empty. This keeps the environment fully observable as
+otherwise you would not know what the agent is standing on until it moves.
 
-- a different lock-key relationship like drill-rock have (ledge/ladder ?)
-- a pair of tiles that lets you teleport across the map from one to the other
-- a pit that sets your state to loss and ends the map
-- a tile that, when stepped on, causes some other tiles in the map to move
-    - an impassible, but moveable wall
-    - tile to indicate where the wall will move to
-- tile that makes you go in all the way in one direction until you hit a wall/pit
-- tile that gives you a state where you move 2 spaces instead of 1
+IMPLEMENTED:
+- Pit (id=9): instant loss if stepped on — tests pit avoidance competency
+- Teleport (id=10): pair of portals that warp the agent — tests portal knowledge
+
 '''
 
 tileDict = {
-    -1:UnknownTile,
-    0:EmptyTile,
-    1:PersonTile,
-    2:GoalTile,
-    3:DrillTile,
-    4:RockTile,
-    5:WallTile,
-    6:DynamiteTile,
-    7:CountdownTile,
-    8:ReverseTile,
+    -1: UnknownTile,
+    0:  EmptyTile,
+    1:  PersonTile,
+    2:  GoalTile,
+    3:  DrillTile,
+    4:  RockTile,
+    5:  WallTile,
+    6:  DynamiteTile,
+    7:  CountdownTile,
+    8:  ReverseTile,
+    9:  PitTile,
+    10: TeleportTile,
 }
