@@ -162,6 +162,7 @@ def updateRockCollisionComp(comps,log,idMap):
     for l in log:
         if l == "bumped a rock":
             comps["rockCollision"] = 0.1
+            return comps
     
     #Find odds of no collision if you don't know
     startX, startY = findStart(idMap, 1)
@@ -177,6 +178,27 @@ def updateRockCollisionComp(comps,log,idMap):
 
     comps["rockCollision"] = pHasRockComp
 
+    return comps
+
+def updateWallCollisionComp(comps,log,idMap):
+    for l in log:
+        if l == "bumped a wall":
+            comps["wallCollision"] = 0.1
+            return comps
+    
+    #Find odds of no collision if you don't know
+    startX, startY = findStart(idMap, 1)
+    numMoves = getNumMoves(log)
+    oddsNoCollision = wanderTileOdds(2,idMap,startX,startY,numMoves)
+
+    prior = comps["wallCollision"]
+
+    pHasComp = (0.9 * prior) / ((0.9*prior)+((1-prior) * oddsNoCollision))
+
+    if pHasComp == 1:
+        pHasComp -= 0.01
+
+    comps["wallCollision"] = pHasComp
     return comps
 
 def updateDrillComp(comps, log, idMap):
@@ -300,7 +322,7 @@ def performAssessment(envFiles,logs):
             "oobCollision":[updateOobComp],
             "drill":[updateDrillComp],
             "rockCollision":[updateRockCollisionComp],
-            "wallCollision":None,
+            "wallCollision":[updateWallCollisionComp],
             "blast":[updateBlastComp],
             "countdown":None,
             "reverseMovement":None,
@@ -325,13 +347,16 @@ def printComps(comps):
 
 
 def main():
-    #testing dynamite
-    log = ['performed action: u'] + ['performed action: r']*2 +['picked up dynamite'] + ['performed action: u', 'blasted through a rock']+ ['performed action: r', 'bumped a rock'] + ['performed action: u']*2 + ['performed action: l']
+    u = "perfromed action: u"
+    l = "performed action: l"
+    d = "performed action: d"
+    r = "performed action: r"
 
+    log = [u,"bumped a wall"]+[d,l,l]+[u]*3+[r]*2
 
     logs = [log]
 
-    finalComps = performAssessment(['tileMaps/env_11.txt'],logs)
+    finalComps = performAssessment(['tileMaps/env_9.txt'],logs)
 
     printComps(finalComps)
 
