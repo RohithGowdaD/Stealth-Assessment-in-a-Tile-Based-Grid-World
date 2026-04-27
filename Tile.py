@@ -141,7 +141,7 @@ class ReverseTile(Tile):
         self.stateChange = "reverse"
 
         def condBehave(self, state):
-            return "conrol reversed"
+            return "control reversed"
 
 class UnknownTile(Tile):
     def __init__(self):

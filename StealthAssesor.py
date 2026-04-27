@@ -328,7 +328,36 @@ def updateCountdownComp(comps, log, idMap):
 
     return comps
 
+def updateReverseComp(comps,log,idMap):
+    afterReversal = 0
+    reverseOccured = False
+
+    for l in log:
+        if reverseOccured and l.startswith("performed action"):
+            afterReversal += 1
+        if l.startswith("control reversed"):
+            reverseOccured = True
+
+    if not reverseOccured:
+        comps['reverseMovement'] = 0.01
+        return comps
     
+    startX, startY = findStart(idMap, 8)
+
+    randomGold = hitTileOdds(2,idMap,startX,startY,afterReversal)
+
+    prior = comps['reverseMovement']
+
+    posterior = (0.9*prior) / ((0.9*prior)+((1-prior)*randomGold))
+
+    if posterior == 1:
+        posterior -= 0.01 
+
+    comps['reverseMovement'] = posterior
+
+    return comps
+
+
 
 
 def performAssessment(envFiles,logs):
@@ -368,7 +397,7 @@ def performAssessment(envFiles,logs):
             "wallCollision":[updateWallCollisionComp],
             "blast":[updateBlastComp],
             "countdown":[updateCountdownComp],
-            "reverseMovement":None,
+            "reverseMovement":[updateReverseComp],
             }
 
     for i,fname in enumerate(envFiles):
@@ -395,11 +424,12 @@ def main():
     d = "performed action: d"
     r = "performed action: r"
 
-    log = [u,'reduced count to: 2',u,'reduced count to: 1', u , u,r,r]
+    #testing for reversal
+    log = [u]*3 + [d]*8
 
     logs = [log]
 
-    finalComps = performAssessment(['tileMaps/env_4.txt'],logs)
+    finalComps = performAssessment(['tileMaps/env_3.txt'],logs)
 
     printComps(finalComps)
 
