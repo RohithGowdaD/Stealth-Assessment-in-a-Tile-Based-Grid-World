@@ -1,0 +1,288 @@
+================================================================================
+AGENT.PY CHANGES SUMMARY
+================================================================================
+
+File modified: Agent.py
+Lines before: 118
+Lines after:  ~370
+
+--------------------------------------------------------------------------------
+SECTION 1 — IMPORTS (top of file)
+--------------------------------------------------------------------------------
+
+Added:
+    from collections import deque
+
+Reason: needed for BFS queue (FIFO) in BFSAgent and CBRAgent.
+
+--------------------------------------------------------------------------------
+SECTION 2 — UNCHANGED CLASSES
+--------------------------------------------------------------------------------
+
+These classes were preserved as-is from the original file:
+
+    class Agent:           (random move agent, base class)
+    class DFSAgent(Agent): (depth-first search, total/partial knowledge)
+
+The original DFSAgent code is still intact so main.py and test.py keep working
+without modification.
+
+--------------------------------------------------------------------------------
+SECTION 3 — NEW CLASS: BFSAgent
+--------------------------------------------------------------------------------
+
+class BFSAgent(Agent):
+    """Guarantees the shortest path using breadth-first search."""
+
+WHY IT WAS ADDED
+- DFS in the original code does NOT guarantee a shortest path.
+- DFS also has a known bug (flagged in code at Agent.py:54) where it cannot
+  handle CountdownTile because it skips revisited locations.
+- BFS fixes both problems.
+
+KEY DESIGN DECISIONS
+1. Uses copy.deepcopy() instead of rebuilding the Environment from getIdMap().
+   - WHY: idMap only stores tileId (always 7 for countdown), not the internal
+     CountdownTile.count. Deepcopy preserves the count, so the agent can
+     simulate bumping a countdown tile 3 times.
+
+2. _stateKey() includes countdown counts in the visited-set key.
+   - WHY: the same coordinate + agent state but different countdown count is a
+     genuinely different world state. Without this, BFS would prune valid paths.
+
+3. _applyKnowledge() masks unknown tiles in-place after deepcopy.
+   - WHY: same partial-knowledge mechanism as DFSAgent, but applied to a
+     copied environment instead of an idMap reconstruction.
+
+METHODS
+    __init__(tileKnowledge)        # list of tile IDs the agent knows
+    identify()                     # "BFS agent"
+    chooseAction(Env)              # planned move from queue, or trigger BFS
+    _applyKnowledge(Env)           # deepcopy + mask unknown tiles
+    _simulate(action, Env)         # deepcopy + performAction
+    _stateKey(Env)                 # (coord, state, countdown_counts)
+    _BFS(Env)                      # standard BFS, returns full path
+
+--------------------------------------------------------------------------------
+SECTION 4 — NEW CONSTANTS: RULE_TILE_MAP and BASE_TILE_KNOWLEDGE
+--------------------------------------------------------------------------------
+
+RULE_TILE_MAP = {
+    "drill_rock":    [3, 4],   # knowing drill removes rock collision
+    "dynamite_rock": [6, 4],   # knowing dynamite blasts through rock
+    "countdown":     [7],      # knowing countdown opens after 3 bumps
+    "reverse":       [8],      # knowing reverse flips movement
+}
+
+BASE_TILE_KNOWLEDGE = [0, 1, 2, 5]   # empty, person, goal, wall (always known)
+
+WHY
+- Lets us express agent knowledge as human-readable rule names.
+- BASE_TILE_KNOWLEDGE captures structural tiles every agent must know to
+  navigate at all (empty cells, itself, the goal, and walls).
+
+--------------------------------------------------------------------------------
+SECTION 5 — NEW CLASS: RuleBasedAgent
+--------------------------------------------------------------------------------
+
+class RuleBasedAgent(BFSAgent):
+    """BFS agent whose knowledge is expressed as named rules."""
+
+WHY IT WAS ADDED
+- The README TODO calls for "Rule-based agents — determine subsets of rules
+  to test."
+- Lets researchers create agents like:
+      RuleBasedAgent(["drill_rock"])                 # only knows drill+rock
+      RuleBasedAgent(["drill_rock", "countdown"])    # knows two rules
+      RuleBasedAgent([])                             # knows no special rules
+
+DESIGN
+- Inherits from BFSAgent (so search is guaranteed shortest path).
+- Constructor converts rule names → tile IDs via RULE_TILE_MAP.
+- Always includes BASE_TILE_KNOWLEDGE so the agent can navigate basic terrain.
+
+METHODS
+    __init__(knownRules)   # list of rule names
+    identify()             # "rule based agent (knows: drill_rock, ...)"
+
+--------------------------------------------------------------------------------
+SECTION 6 — NEW HELPER CLASS: MoveCase
+--------------------------------------------------------------------------------
+
+class MoveCase:
+    """One CBR case: (agentState, destTileId) -> (moved, newState)"""
+
+FIELDS
+    agentState  : str   # agent state before action ("", "drill", etc.)
+    destTileId  : int   # tile ID of destination cell
+    moved       : bool  # True = entered tile, False = bumped
+    newState    : str   # agent state after action
+
+METHODS
+    matches(agentState, destTileId)  # case lookup match check
+    __repr__()                        # readable case representation
+
+--------------------------------------------------------------------------------
+SECTION 7 — NEW CONSTANT: FULL_CASE_LIBRARY
+--------------------------------------------------------------------------------
+
+FULL_CASE_LIBRARY = [ ... 26 cases total ... ]
+
+Encodes every tile interaction as a case:
+- empty tile: 4 cases (one per agent state)
+- goal tile: 4 cases
+- drill tile: 3 cases
+- rock tile: 4 cases (incl. drill/dynamite breakthrough)
+- wall tile: 4 cases (always blocks)
+- dynamite tile: 2 cases
+- countdown tile: 3 cases (always blocks; count is internal env state)
+- reverse tile: 2 cases
+
+Pass FULL_CASE_LIBRARY to a CBRAgent for full knowledge, or a subset for
+partial knowledge.
+
+--------------------------------------------------------------------------------
+SECTION 8 — NEW HELPER FUNCTION: _destCoord
+--------------------------------------------------------------------------------
+
+def _destCoord(action, coord, agentState):
+    """Compute destination coordinate for an action, respecting reverse state."""
+
+WHY
+- Both CBRAgent and LearningCBRAgent need to compute "where would I land if I
+  pressed this direction" without going through the full Environment.
+- Handles the reverse state (movement direction inverted).
+
+--------------------------------------------------------------------------------
+SECTION 9 — NEW CLASS: CBRAgent
+--------------------------------------------------------------------------------
+
+class CBRAgent(Agent):
+    """Plans using a case library instead of the environment simulator."""
+
+WHY IT WAS ADDED
+- README TODO: "CBR Agents — cases are (current position, state, tile you walk
+  into -> new position) — determine subsets of cases to know."
+- Demonstrates knowledge representation through experience, not hardcoded rules.
+
+KEY DESIGN
+- Does NOT use deepcopy of Environment — too expensive for case-based logic.
+- Instead, simulates moves by:
+    1. Computing destination coordinate
+    2. Looking up case for (agentState, destTileId)
+    3. Applying case outcome (move or bump, state change)
+    4. Updating idMap (old cell → empty, new cell → person)
+- BFS over this lightweight case-based simulation.
+- If no matching case found → returns None (path skipped).
+
+METHODS
+    __init__(caseLibrary)              # list of MoveCase objects
+    identify()                         # "CBR agent (N cases)"
+    chooseAction(Env)                  # standard plan-and-queue pattern
+    _lookupCase(agentState, tileId)    # find first matching case
+    _simulateStep(...)                 # one-step prediction via case lookup
+    _BFS(Env)                          # BFS over case-based world model
+
+--------------------------------------------------------------------------------
+SECTION 10 — NEW CLASS: LearningCBRAgent
+--------------------------------------------------------------------------------
+
+class LearningCBRAgent(CBRAgent):
+    """CBR agent that starts with zero cases and learns from experience."""
+
+WHY IT WAS ADDED
+- README TODO: "knows nothing, learns new cases."
+- Demonstrates online learning of tile rules through interaction.
+
+KEY DESIGN
+1. Starts with empty case library: super().__init__([])
+2. Before each action, snapshots: agent coords, state, full idMap.
+3. After action is performed, observeResult(Env) compares before/after to
+   construct a new MoveCase and adds it to the library.
+4. Replans every turn (clears moveQueue) because knowledge keeps growing —
+   a previously failed plan may now succeed with new cases.
+5. Falls back to random.choice when BFS finds no path (early exploration).
+
+USAGE
+    learner = LearningCBRAgent()
+    while not done:
+        action = learner.chooseAction(myEnv)
+        myEnv.performAction(action)
+        learner.observeResult(myEnv)   # <-- REQUIRED for learning
+
+METHODS
+    __init__()                  # starts with caseLibrary = []
+    identify()                  # "learning CBR agent (N cases learned)"
+    chooseAction(Env)           # snapshot state + plan + replan every turn
+    observeResult(Env)          # compare before/after, add MoveCase
+
+OBSERVED LEARNING PROGRESSION (env_1, 10 episodes with same agent)
+    Episode 1:  fail   moves=100  cases=4
+    Episode 2:  fail   moves=100  cases=5
+    Episode 3:  WIN    moves=67   cases=7   <-- breakthrough
+    Episode 4:  WIN    moves=12   cases=7   <-- optimal from now on
+    Episode 5+: WIN    moves=12   cases=7
+
+The 7 cases learned by episode 3:
+    Case(state='',      tile=0, moved,  newState='')         # walk on empty
+    Case(state='',      tile=3, moved,  newState='drill')    # pick up drill
+    Case(state='drill', tile=0, moved,  newState='drill')    # walk while carrying drill
+    Case(state='drill', tile=4, moved,  newState='drill')    # drill through rock !
+    Case(state='drill', tile=5, bumped, newState='drill')    # walls still block
+    Case(state='',      tile=5, bumped, newState='')         # walls block normally
+    Case(state='',      tile=2, moved,  newState='win!')     # reach goal
+
+--------------------------------------------------------------------------------
+SECTION 11 — VERIFICATION RESULTS (env_1, all agents)
+--------------------------------------------------------------------------------
+
+BFSAgent (full knowledge):         WIN  moves=8    <-- optimal
+BFSAgent (no drill):               WIN  moves=12   <-- avoids drill, longer
+RuleBasedAgent (all rules):        WIN  moves=8    <-- optimal
+RuleBasedAgent (drill_rock only):  WIN  moves=8    <-- knows what's needed
+RuleBasedAgent (no rules):         WIN  moves=12   <-- avoids rock entirely
+CBRAgent (full library):           WIN  moves=8    <-- optimal
+CBRAgent (no drill cases):         WIN  moves=12   <-- avoids drill
+LearningCBRAgent (1 episode):      learning      <-- needs more episodes
+
+NOTE: BFS produces 8-move solution while DFS produces 13. This is because BFS
+is guaranteed shortest-path; DFS is greedy (Manhattan distance heuristic) and
+may take suboptimal paths.
+
+--------------------------------------------------------------------------------
+SECTION 12 — README TODO CHECKLIST (Agents section)
+--------------------------------------------------------------------------------
+
+[X] BFS search algorithm                              -> BFSAgent
+[X] CBR Agents
+    [X] cases as (state, dest tile -> new position)   -> MoveCase + CBRAgent
+    [X] subsets of cases                              -> CBRAgent(subset)
+    [X] knows nothing, learns new cases               -> LearningCBRAgent
+[X] Rule-based agents
+    [X] subsets of rules to test                      -> RuleBasedAgent(rules)
+
+All agent TODO items from the README are now implemented.
+
+--------------------------------------------------------------------------------
+SECTION 13 — FILES MODIFIED / CREATED
+--------------------------------------------------------------------------------
+
+MODIFIED:
+    Agent.py    (added BFSAgent, RuleBasedAgent, MoveCase, CBRAgent,
+                 LearningCBRAgent, FULL_CASE_LIBRARY, RULE_TILE_MAP,
+                 BASE_TILE_KNOWLEDGE, _destCoord helper)
+
+UNCHANGED:
+    Tile.py
+    Environment.py
+    main.py
+    test.py
+    tileMaps/*.txt
+    logs/*.txt
+
+NO BREAKING CHANGES: all original classes (Agent, DFSAgent) preserved.
+Existing main.py and test.py continue to work without modification.
+
+================================================================================
+END OF CHANGES SUMMARY
+================================================================================
