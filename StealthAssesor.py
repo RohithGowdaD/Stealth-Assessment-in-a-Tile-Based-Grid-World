@@ -380,6 +380,32 @@ def updatePitComp(comps,log,idMap):
     
 
 def updateTeleportComp(comps,log,idMap):
+    # assumes teleport is necessary / optimal
+    tpMoves = 0
+    hasTp = False
+    for l in log:
+        if l.startswith("performed action"):
+            tpMoves += 1
+        if l == "entered teleport portal":
+            hasTp = True
+            break
+    if not hasTp:
+        comps['teleport'] = 0.1
+        return comps
+
+    startX, startY = findStart(idMap, 1)
+
+    randomTp = hitTileOdds(10,idMap,startX,startY,tpMoves)
+
+    prior = comps['teleport']
+
+    posterior = (0.9*prior) / ((0.9*prior) + ((1-prior)*randomTp))
+
+    if posterior ==1:
+        posterior -= 0.01
+
+    comps['teleport'] = posterior
+
     return comps
 
 
@@ -456,11 +482,11 @@ def main():
 
     #testing for 
 
-    log = [u,u,'fell into a pit']
+    log = [l,l,l,l]
 
     logs = [log]
 
-    finalComps = performAssessment(['tileMaps/env_13.txt'],logs)
+    finalComps = performAssessment(['tileMaps/env_14.txt'],logs)
 
     printComps(finalComps)
 
