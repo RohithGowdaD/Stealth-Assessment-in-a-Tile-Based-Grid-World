@@ -8,6 +8,7 @@ class Environment:
         self.logging = True
         self.movesUsed = 0
         self.mapSize = 7
+        self.unknownEncountered = False
         tileMap = []
         for l in idMap:
             row = []
@@ -47,7 +48,7 @@ class Environment:
         self.logging = v
 
     def getIdMap(self):
-        if self.tileMap == "?":
+        if self.unknownEncountered:
             return "?"
         idMap = []
         for l in self.tileMap:
@@ -111,9 +112,9 @@ class Environment:
 
         destTile = self.tileMap[mapX][mapY]
 
-        #if the tile is an unknown tile then set the tileMap to unkown
+        #if the tile is unknown, flag it for the planning agent and stop
         if destTile.tileId == -1:
-            self.tileMap = "?"
+            self.unknownEncountered = True
             return
 
         #if the tile has conditional behavior berform it

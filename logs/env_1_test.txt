@@ -5,16 +5,37 @@ map:tileMaps/env_1.txt
 environment created...
 -----------
 performed action: u
+coordinates: [4,3]
+distance to goal: 7
+agent state: default
 performed action: l
+picked up drill
+coordinates: [3,3]
+distance to goal: 6
+agent state: drill
+performed action: u
+drilled through a rock
+coordinates: [3,2]
+distance to goal: 5
+agent state: drill
+performed action: u
+drilled through a rock
+coordinates: [3,1]
+distance to goal: 4
+agent state: drill
+performed action: u
+coordinates: [3,0]
+distance to goal: 3
+agent state: drill
 performed action: l
-performed action: d
-performed action: d
-performed action: d
+coordinates: [2,0]
+distance to goal: 2
+agent state: drill
 performed action: l
+coordinates: [1,0]
+distance to goal: 1
+agent state: drill
 performed action: l
-performed action: u
-performed action: u
-performed action: u
-performed action: u
-performed action: u
-performed action: u
+coordinates: [0,0]
+distance to goal: -1
+agent state: win!

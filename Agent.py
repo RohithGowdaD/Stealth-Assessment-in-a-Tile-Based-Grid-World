@@ -22,7 +22,15 @@ class Agent:
 class DFSAgent(Agent):
     """Plans a full path using depth-first search before making any move.
     tileKnowledge controls which tiles the agent can reason about; unknown
-    tiles are masked to -1 so the agent avoids paths through them."""
+    tiles are masked to -1 so the agent avoids paths through them.
+
+    Uses (coord, agentState, countdown_counts) as the visited key — bumps
+    against countdown tiles count as distinct states so the agent can plan
+    to bump the same tile multiple times.
+
+    Uses copy.deepcopy for simulation so internal tile state (e.g.
+    CountdownTile.count) is preserved across simulated moves.
+    """
 
     def __init__(self, tileKnowledge):
         self.moveQueue = []
@@ -36,37 +44,64 @@ class DFSAgent(Agent):
             move = self.moveQueue[0]
             self.moveQueue = self.moveQueue[1:]
             return move
-        res = self.DFS(Env, [Env.agentCoordinates])
+        startEnv = self._applyKnowledge(Env)
+        res = self.DFS(startEnv, {self._stateKey(startEnv)})
+        if res is None:
+            return random.choice(['u','d','l','r'])
         self.moveQueue = res[1:]
         return res[0]
 
-    def DFS(self, Env, locHistory):
+    def _applyKnowledge(self, Env):
+        """Deepcopy and mask unknown tiles in-place."""
+        newEnv = copy.deepcopy(Env)
+        newEnv.logger = None
+        newEnv.logging = False
+        for i, row in enumerate(newEnv.tileMap):
+            for j, tile in enumerate(row):
+                if tile.tileId not in self.tileKnowledge:
+                    newEnv.tileMap[i][j] = UnknownTile()
+        return newEnv
+
+    def _stateKey(self, Env):
+        """Visited key includes countdown counts so bumps are not pruned."""
+        counts = tuple(
+            tile.count
+            for row in Env.getMap()
+            for tile in row
+            if hasattr(tile, 'count')
+        )
+        return (tuple(Env.agentCoordinates), Env.agentState, counts)
+
+    def DFS(self, Env, visitedKeys):
         possibleMoves = {'u','d','l','r'}
         moveResults = []
         for move in possibleMoves:
             moveRes = self.predictState(move, Env)
-            if moveRes.tileMap == "?":
+            if moveRes is None:
                 continue
-            if moveRes.agentCoordinates in locHistory:
+            key = self._stateKey(moveRes)
+            if key in visitedKeys:
                 continue
             moveValue = self.evaluateState(moveRes)
-            moveResults.append((move, moveValue, moveRes))
+            moveResults.append((move, moveValue, moveRes, key))
         moveResults.sort(key=lambda x: x[1])
 
         for mR in moveResults:
             if mR[2].agentState == "win!":
                 return [mR[0]]
-            searchRes = self.DFS(mR[2], locHistory + [mR[2].agentCoordinates])
+            searchRes = self.DFS(mR[2], visitedKeys | {mR[3]})
             if searchRes:
                 return [mR[0]] + searchRes
         return None
 
     def predictState(self, action, Env):
-        tileMap = Env.getIdMap()
-        revisedTileMap = [[-1 if val not in self.tileKnowledge else val for val in row] for row in tileMap]
-        newEnv = Environment(revisedTileMap, None)
-        newEnv.setLogging(False)
+        """Deepcopy preserves CountdownTile.count across simulated moves."""
+        newEnv = copy.deepcopy(Env)
+        newEnv.logger = None
+        newEnv.logging = False
         newEnv.performAction(action)
+        if newEnv.unknownEncountered:
+            return None
         return newEnv
 
     def evaluateState(self, Env):
@@ -85,6 +120,8 @@ class DFSAgent(Agent):
                     personCoord = [i, j]
                 if goalCoord and personCoord:
                     break
+        if goalCoord is None or personCoord is None:
+            return 0
         return abs(goalCoord[0] - personCoord[0]) + abs(goalCoord[1] - personCoord[1])
 
 
@@ -137,7 +174,7 @@ class BFSAgent(Agent):
         newEnv.logger = None
         newEnv.logging = False
         newEnv.performAction(action)
-        if newEnv.tileMap == "?":
+        if newEnv.unknownEncountered:
             return None
         return newEnv
 
