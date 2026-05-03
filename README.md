@@ -101,9 +101,26 @@ competencies, the additional log fields are justified.
 
 ## tileMaps
 
-Includes txt files to save tile maps for reuse. These are converted into lists in main.py to generate tile maps for an environment
+Includes txt files to save tile maps for reuse. These are converted into lists in
+`main.py` to generate tile maps for an environment. Each file defines a 7x7 grid of
+tile IDs separated by commas.
 
-- mapDict.md includes information about each of the map files
+For each tile type that introduces a competency, three categories of maps are provided:
+
+- **Rule not needed**: a valid path to the goal exists that never requires interacting
+  with the special tile
+- **Rule helps**: the special tile provides a shorter path but a detour exists,
+  a knowledgeable agent takes the shortcut, an ignorant one walks around
+- **Rule required**: every path to the goal goes through the special tile, the agent
+  cannot win without demonstrating the competency
+
+This three-category design ensures the stealth assessor is exposed to varied evidence
+rather than only pass/fail outcomes. The optional category in particular produces the
+clearest signal. Competency can be inferred from efficiency rather than requiring the
+agent to fail.
+
+- `mapDict.md` includes a description of each map file, the tile types it targets,
+  and which of the three categories it belongs to
 
 # TODO
 
