@@ -357,6 +357,58 @@ def updateReverseComp(comps,log,idMap):
 
     return comps
 
+def updatePitComp(comps,log,idMap):
+    for l in log:
+        if l.startswith("fell into a pit"):
+            comps['pit'] = 0.1
+            return comps
+    numMoves = getNumMoves(log)
+
+    #prop of randomly not hitting the pit
+    startX, startY = findStart(idMap, 1)
+
+    randomAvoid = 1 - hitTileOdds(9, idMap,startX,startY,numMoves)
+    prior = comps['pit']
+
+    posterior = (0.9*prior) / ((0.9*prior) + ((1-prior) * randomAvoid))
+
+    if posterior == 1:
+        posterior -= 0.01
+
+    comps['pit'] = posterior
+    return comps
+    
+
+def updateTeleportComp(comps,log,idMap):
+    # assumes teleport is necessary / optimal
+    tpMoves = 0
+    hasTp = False
+    for l in log:
+        if l.startswith("performed action"):
+            tpMoves += 1
+        if l == "entered teleport portal":
+            hasTp = True
+            break
+    if not hasTp:
+        comps['teleport'] = 0.1
+        return comps
+
+    startX, startY = findStart(idMap, 1)
+
+    randomTp = hitTileOdds(10,idMap,startX,startY,tpMoves)
+
+    prior = comps['teleport']
+
+    posterior = (0.9*prior) / ((0.9*prior) + ((1-prior)*randomTp))
+
+    if posterior ==1:
+        posterior -= 0.01
+
+    comps['teleport'] = posterior
+
+    return comps
+
+
 
 
 
@@ -387,6 +439,8 @@ def performAssessment(envFiles,logs):
         6:"blast",
         7:"countdown",
         8:"reverseMovement",
+        9:"pit",
+        10:"teleport"
     }
 
     compToFuncs = {
@@ -398,6 +452,8 @@ def performAssessment(envFiles,logs):
             "blast":[updateBlastComp],
             "countdown":[updateCountdownComp],
             "reverseMovement":[updateReverseComp],
+            "pit":[updatePitComp],
+            "teleport":[updateTeleportComp],
             }
 
     for i,fname in enumerate(envFiles):
@@ -424,12 +480,13 @@ def main():
     d = "performed action: d"
     r = "performed action: r"
 
-    #testing for reversal
-    log = [u]*3 + [d]*8
+    #testing for 
+
+    log = [l,l,l,l]
 
     logs = [log]
 
-    finalComps = performAssessment(['tileMaps/env_3.txt'],logs)
+    finalComps = performAssessment(['tileMaps/env_14.txt'],logs)
 
     printComps(finalComps)
 
