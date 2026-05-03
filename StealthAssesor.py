@@ -71,8 +71,8 @@ def wanderTileOdds(tileId,idMap,startX,startY,numMoves):
                 for d in possibleMoves:
                     endDest = (startX +l -r, startY + d - u)
                     if sum([l,u,d,r]) == numMoves and endDest in tileLocs:
-                        total += math.factorial(numMoves) / (math.factorial(l) + math.factorial(r) + math.factorial(u) + math.factorial(d))
-    
+                        total += math.factorial(numMoves) / (math.factorial(l) * math.factorial(r) * math.factorial(u) * math.factorial(d))
+
     odds = total / (4**numMoves)
 
     return odds
@@ -96,7 +96,7 @@ def hitTileOdds(tileId,idMap,startX,startY,numMoves):
                 for d in possibleMoves:
                     endDest = (startX +l -r, startY + d - u)
                     if sum([l,u,d,r]) <= numMoves and endDest in tileLocs:
-                        total += math.factorial(numMoves) / (math.factorial(l) + math.factorial(r) + math.factorial(u) + math.factorial(d))
+                        total += math.factorial(numMoves) / (math.factorial(l) * math.factorial(r) * math.factorial(u) * math.factorial(d))
     
     odds = total / (4**numMoves)
 

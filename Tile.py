@@ -124,7 +124,7 @@ class CountdownTile(Tile):
         if self.count > 1:
             self.count -=1
             self.image = f"\\ / {self.count} / \\" 
-            return "reudced count to " + str(self.count)
+            return "reduced count to " + str(self.count)
         else:
             self.collision = False
             return "countdown exhausted, tile is passable"
