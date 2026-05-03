@@ -72,12 +72,26 @@ Implements different types of agents to interact with the environment.
 - DFSAgent: has perfect knowledge of how the environment behaves and uses depth first search to plan the most efficient route
 
 ## Stealth Assessor
+StealthAssesor.py the perform assessment function which, given a list of environment file names and a list of corresponding log outputs, will return a dictionary with the competencies predictions for each skill.
 
-Provides the perform assessment function which, given a list of environment file names and a list of corresponding log outputs, will return a dictionary with the competencies predictions for each skill.
+The function defines a dictionary linking each competency to a prediction probability. The default value is 0.5 to representa  neutral prior. Another dictionary links each competency value to a list of functions that are run to update the competency. The program works by itterating through the provided list of environments and corresponding logs. For each environment, the relevant competencies are identified, then each function related to that competency is run to update the predictions. Finally the dictionary of predictions is returned.
 
-## main.py
+### Competency Functions
+Each competency function updates a comptetency prediction according to Bayesian logic. In each case, Bayes' rule is applied to determine the posterior probability of the agent having the related competency based on the obsered performance. For example, the competency function related to path finding first computes the probability that an agent wandering randomly would reach the goal in as few steps as the observed agent did. While in reality, a competent agent will always be successful, a value of 0.9 was used to allow the probability to be corrected for randomly moving agents that get lucky. Given these values and the known prior probability of the competency, Bayes' rule is used to calculate the posterior probability. 
 
-Entry point to the program. Shows how to test an agent on some environment. Creates a logger that is passed to the environment to create logs. Logger can be configured to write to specific files.
+Competency Indicators
+
+| competency | indicator |
+|------------|----------|
+|path| efficient movement |
+|rock collision|observed rock bump|
+|drill|observed drilling through rock|
+|dynamite|efficient choice of 1 rock|
+|walls collision|observed wall bump|
+|out of bounds|observed oob bump|
+|countdown tiles|bumping the tile 3 times|
+|reverese movement|efficient movement after reverse|
+|teleporting|efficient use of teleport to approach goal|
 
 ## Logger
 
@@ -121,25 +135,3 @@ agent to fail.
 
 - `mapDict.md` includes a description of each map file, the tile types it targets,
   and which of the three categories it belongs to
-
-# TODO
-
-## Agents
-
-- BFS (or A\* if you want) search algorithm
-- CBR Agents
-  - cases are (map + action -> new map) or maybe just (current position, state, tile you walk into -> new position)
-  - determine subsets of cases (map + action -> new map) to know
-  - knows nothing, learns new cases
-- Rule based Agents
-  - determine subsets of rules to test
-
-## Stealth Assessment
-
-- log -> knowledge probabilities
-
-## Testing
-
-- Test each agent we created on a series of environments including multiple runs of each environment saving logs
-- send logs to Stealth Assessor, out matrix of probabilities of knowledge items
-- compare to actual knowledge items to report accuracy
