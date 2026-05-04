@@ -3,11 +3,10 @@
 A research framework for inferring an agent's knowledge from its observed
 behavior. Agents with varying knowledge levels solve tile-based puzzles; their
 action logs are then analyzed by a Bayesian assessor to infer which knowledge
-concepts each agent demonstrably possesses — without ever asking the agent
+concepts each agent demonstrably possesses without ever asking the agent
 directly.
 
-This is the final project for **CS-B552 (Knowledge-Based AI), Indiana
-University, Spring 2026**.
+This is the final project for **CS-B552 (Knowledge-Based AI)**.
 
 ---
 
@@ -35,7 +34,7 @@ University, Spring 2026**.
 ### The Problem
 
 Traditional knowledge assessment requires asking the subject what they know.
-**Stealth assessment** infers knowledge purely from observed behavior — useful
+**Stealth assessment** infers knowledge purely from observed behavior is useful
 in education (assessing students without testing) and in AI (verifying what
 an agent has actually learned).
 
@@ -47,7 +46,7 @@ Agent ─plays─▶ 7×7 Grid World ─writes─▶ Action Log ─analyzes─�
 
 1. Build a controlled grid world where each tile type encodes a distinct rule
    (e.g. "drill removes rock collision").
-2. Construct agents with **explicit, varying knowledge** — full knowledge,
+2. Construct agents with **explicit, varying knowledge** full knowledge,
    partial knowledge, no knowledge, learning agents.
 3. Run agents across multiple maps; collect action logs.
 4. Feed logs into a Bayesian rule-based assessor that updates competency
@@ -92,7 +91,7 @@ versus ground truth, plus a final accuracy summary.
 
 ### Dependencies
 
-Standard library only — no third-party packages required. Tested on Python
+Standard library only no third-party packages required. Tested on Python
 3.10+. The `match`-statement in `Environment.performAction` requires 3.10+.
 
 ---
@@ -104,14 +103,14 @@ was copied verbatim from external libraries, tutorials, or other projects.
 
 **Algorithms referenced (concepts, not source):**
 
-- **Depth-first / breadth-first search** — standard textbook algorithms; the
+- **Depth-first / breadth-first search** - standard textbook algorithms; the
   implementations in [Agent.py](Agent.py) are our own. Reference: Russell &
-  Norvig, *Artificial Intelligence: A Modern Approach*.
-- **Bayesian posterior update** — closed-form Bayes' rule applied per-
+  Norvig, _Artificial Intelligence: A Modern Approach_.
+- **Bayesian posterior update** - closed-form Bayes' rule applied per-
   competency in [StealthAssesor.py](StealthAssesor.py). The multinomial
   random-walk formula is a standard combinatorial result; the assessor's
   application of it is our own derivation.
-- **Case-based reasoning** — concept follows the standard Aamodt & Plaza
+- **Case-based reasoning** - concept follows the standard Aamodt & Plaza
   4R cycle (retrieve / reuse / revise / retain). Our implementation in
   `CBRAgent` and `LearningCBRAgent` reduces to retrieve + reuse for the
   static agent, and adds retain for the learning variant.
@@ -155,15 +154,15 @@ inline with `# CITED:` comments and the source noted in this section.
 
 **Module responsibilities:**
 
-| File | Responsibility |
-|------|----------------|
-| [Tile.py](Tile.py) | Tile classes — name, id, ASCII image, collision flag, state-change rule, conditional behavior. |
-| [Environment.py](Environment.py) | 7×7 grid simulation, action execution, agent state tracking, log emission. |
-| [Agent.py](Agent.py) | Decision-making policies (random, DFS, BFS, rule-based, CBR, learning CBR). |
-| [StealthAssesor.py](StealthAssesor.py) | Bayesian competency inference from action logs. |
-| [main.py](main.py) | Demo entry point — full-knowledge DFS on env_1. |
-| [test.py](test.py) | Demo entry point — partial-knowledge DFS on env_1. |
-| [evaluate.py](evaluate.py) | End-to-end evaluation: all agents × all maps, accuracy report. |
+| File                                   | Responsibility                                                                                 |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [Tile.py](Tile.py)                     | Tile classes - name, id, ASCII image, collision flag, state-change rule, conditional behavior. |
+| [Environment.py](Environment.py)       | 7×7 grid simulation, action execution, agent state tracking, log emission.                     |
+| [Agent.py](Agent.py)                   | Decision-making policies (random, DFS, BFS, rule-based, CBR, learning CBR).                    |
+| [StealthAssesor.py](StealthAssesor.py) | Bayesian competency inference from action logs.                                                |
+| [main.py](main.py)                     | Demo entry point — full-knowledge DFS on env_1.                                                |
+| [test.py](test.py)                     | Demo entry point — partial-knowledge DFS on env_1.                                             |
+| [evaluate.py](evaluate.py)             | End-to-end evaluation: all agents × all maps, accuracy report.                                 |
 
 ---
 
@@ -180,7 +179,8 @@ and `condBehave` fields, registered in a central `tileDict`.
 
 **Why.** We considered representing the grid as a 2-D integer array with a
 hard-coded switch in the environment for each rule. We chose objects because:
-- Adding a new tile type requires *one* new class, not edits scattered across
+
+- Adding a new tile type requires _one_ new class, not edits scattered across
   switch statements in multiple files.
 - Tile-internal state (e.g. `CountdownTile.count`, `TeleportTile.linked_coord`)
   has a natural home.
@@ -199,15 +199,15 @@ touched were [Tile.py](Tile.py) (new classes) and a small block in
 than a single function.
 
 - `stateChange` — a string assigned unconditionally to `agent.state` on entry.
-- `condBehave(state)` — runs *before* collision is checked, may mutate the
+- `condBehave(state)` — runs _before_ collision is checked, may mutate the
   tile (e.g. `RockTile.condBehave("drill")` clears `self.collision`).
 
 **Why.** Many rules are conditional on the agent's existing state — entering
 a rock is blocked unless the agent already has the drill. We needed a way for
-a tile's collision behavior to depend on the agent's state *before* the move
+a tile's collision behavior to depend on the agent's state _before_ the move
 resolves. Splitting into "always-applied state change" and "conditional pre-
 move side effect" lets us express e.g. dynamite cleanly: `condBehave("dynamite")`
-clears the rock's collision *and* resets the agent's state to empty (consumed),
+clears the rock's collision _and_ resets the agent's state to empty (consumed),
 while `stateChange = "drill"` on the drill tile fires unconditionally on
 pickup.
 
@@ -226,7 +226,7 @@ the Stealth Assessor's drill/blast inference.
 **Why.** This is the lever that makes partial-knowledge experiments possible.
 Removing one ID from the list lets us produce an agent that is identical to
 the full-knowledge agent in every other respect — same search algorithm, same
-heuristic, same code path. The behavioral diff is *purely* attributable to
+heuristic, same code path. The behavioral diff is _purely_ attributable to
 the missing knowledge, which is exactly what stealth assessment needs to be
 able to measure.
 
@@ -245,14 +245,15 @@ rocks. This validates the partial-knowledge mechanism end-to-end.
 **Decision.** Three different agent families express knowledge in three
 different forms, even though all three end up driving a BFS-style planner.
 
-| Representation | Used by | Example |
-|----------------|---------|---------|
-| Tile-ID list | `DFSAgent`, `BFSAgent` | `[0,1,2,3,4,5]` |
-| Rule-name list | `RuleBasedAgent` | `["drill_rock", "countdown"]` |
-| Case library | `CBRAgent`, `LearningCBRAgent` | `[MoveCase("drill", 4, True, "drill"), ...]` |
+| Representation | Used by                        | Example                                      |
+| -------------- | ------------------------------ | -------------------------------------------- |
+| Tile-ID list   | `DFSAgent`, `BFSAgent`         | `[0,1,2,3,4,5]`                              |
+| Rule-name list | `RuleBasedAgent`               | `["drill_rock", "countdown"]`                |
+| Case library   | `CBRAgent`, `LearningCBRAgent` | `[MoveCase("drill", 4, True, "drill"), ...]` |
 
 **Why.** We needed to test the assessor against agents whose knowledge maps
-to different *grain sizes* of competency:
+to different _grain sizes_ of competency:
+
 - Tile-ID list — the lowest-level representation, useful for demonstrating
   correct planning under partial information.
 - Rule-name list — captures human-meaningful concepts ("drill removes rock")
@@ -262,7 +263,7 @@ to different *grain sizes* of competency:
   by exactly the same mechanism the assessor reads.
 
 **Performance impact.** The layering paid off when implementing
-`LearningCBRAgent`: because the case library *is* the knowledge representation,
+`LearningCBRAgent`: because the case library _is_ the knowledge representation,
 "learning" reduces to appending new cases when an unseen `(state, tileId)`
 pair is observed. No separate learning model was needed.
 
@@ -272,7 +273,7 @@ pair is observed. No separate learning model was needed.
 `env.performAction(...)` on the clone, rather than rebuilding a fresh
 `Environment` from `getIdMap()`.
 
-**Why.** `getIdMap` returns a 2-D array of tile IDs only — it does *not*
+**Why.** `getIdMap` returns a 2-D array of tile IDs only — it does _not_
 preserve internal tile state. Critically, `CountdownTile.count` (which starts
 at 3 and decrements per bump) is internal state that idMap reconstruction
 loses. Without preserving it, an agent simulating "bump countdown" would see
@@ -290,7 +291,7 @@ second per plan.
 rather than just `coord`.
 
 **Why.** Standard BFS prunes any state whose coordinate is already visited.
-That is correct for static worlds. It is *wrong* for our world because
+That is correct for static worlds. It is _wrong_ for our world because
 bumping a countdown tile leaves the agent in the same coordinate but
 advances the world forward (count decreases). A pure-coordinate visited set
 would prune the second and third bumps, making countdown unsolvable.
@@ -331,7 +332,7 @@ this only mattered during simulation in practice, it was a latent bug
 waiting to be triggered if real maps ever included `UnknownTile`.
 
 **Performance impact.** No measurable change. The fix is purely defensive
-and clarifies the data contract: `tileMap` is *always* a 2-D list of Tile
+and clarifies the data contract: `tileMap` is _always_ a 2-D list of Tile
 objects.
 
 ### D9. Greedy DFS with Manhattan Heuristic
@@ -344,9 +345,9 @@ fixed `u/d/l/r` order.
 goal. Sorting by distance-to-goal acts as a greedy best-first heuristic on
 top of DFS, dramatically reducing branch exploration on most maps.
 
-**Performance impact.** On env_1, DFS finds a 13-move solution. BFS finds
-an 8-move solution. DFS is *fast* (returns its first plan in ~10 ms) but
-not optimal; BFS is *optimal* but slower (~80-120 ms per plan). For real-
+**Performance impact.** On env*1, DFS finds a 13-move solution. BFS finds
+an 8-move solution. DFS is \_fast* (returns its first plan in ~10 ms) but
+not optimal; BFS is _optimal_ but slower (~80-120 ms per plan). For real-
 time decisions both are fine; for benchmarking, BFS is the reference.
 
 ### D10. Bayesian Update with Pessimistic `P(evidence | knows) = 0.9`
@@ -419,31 +420,31 @@ pipelines.
 
 Each grid cell is a `Tile` subclass. The base class defines five fields:
 
-| Field | Type | Purpose |
-|-------|------|---------|
-| `name` | `str` | Human-readable identifier (used in log messages). |
-| `tileId` | `int` | Numeric ID, used to encode maps as integer grids. |
-| `image` | `str` | 9-character ASCII art, rendered as a 3×3 cell. |
-| `collision` | `bool` | If `True`, the agent cannot enter; bumps instead. |
-| `stateChange` | `str \| None` | Sets `agent.state` when the agent enters this tile. |
-| `condBehave(state)` | method | Conditional side effect — may modify `collision` or return a log message. |
+| Field               | Type          | Purpose                                                                   |
+| ------------------- | ------------- | ------------------------------------------------------------------------- |
+| `name`              | `str`         | Human-readable identifier (used in log messages).                         |
+| `tileId`            | `int`         | Numeric ID, used to encode maps as integer grids.                         |
+| `image`             | `str`         | 9-character ASCII art, rendered as a 3×3 cell.                            |
+| `collision`         | `bool`        | If `True`, the agent cannot enter; bumps instead.                         |
+| `stateChange`       | `str \| None` | Sets `agent.state` when the agent enters this tile.                       |
+| `condBehave(state)` | method        | Conditional side effect — may modify `collision` or return a log message. |
 
 ### Tile Catalog
 
-| ID | Class | Behavior | Log Messages Emitted |
-|----|-------|----------|----------------------|
-| -1 | `UnknownTile` | Marks tiles outside agent knowledge; sets `unknownEncountered` flag during planning. | (none — used only in agent simulation) |
-| 0 | `EmptyTile` | Walkable, no effect. | (none) |
-| 1 | `PersonTile` | The agent itself. | (none) |
-| 2 | `GoalTile` | `stateChange = "win!"` ends the episode. | (none) |
-| 3 | `DrillTile` | `stateChange = "drill"` — agent now carries drill. | `"picked up drill"` |
-| 4 | `RockTile` | `collision = True`. `condBehave("drill")` clears collision; `condBehave("dynamite")` clears collision and resets state. | `"drilled through a rock"`, `"blasted through a rock"`, `"bumped a rock"` |
-| 5 | `WallTile` | `collision = True` permanently. | `"bumped a wall"` |
-| 6 | `DynamiteTile` | `stateChange = "dynamite"` — agent carries dynamite, consumed on next rock. | `"picked up dynamite"` |
-| 7 | `CountdownTile` | `collision = True`; bumping decrements `count` (starts at 3); becomes passable at `count == 0`. | `"reduced count to N"`, `"countdown exhausted, tile is passable"` |
-| 8 | `ReverseTile` | `stateChange = "reverse"` — inverts movement direction (`u`→`d`, etc.). | `"control reversed"` |
-| 9 | `PitTile` | `stateChange = "loss"` — entering ends the episode in failure. | `"fell into a pit"` |
-| 10 | `TeleportTile` | Pair of portals; entering one warps the agent to its `linked_coord`. | `"entered teleport portal"`, `"teleported to [x,y]"` |
+| ID  | Class           | Behavior                                                                                                                | Log Messages Emitted                                                      |
+| --- | --------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| -1  | `UnknownTile`   | Marks tiles outside agent knowledge; sets `unknownEncountered` flag during planning.                                    | (none — used only in agent simulation)                                    |
+| 0   | `EmptyTile`     | Walkable, no effect.                                                                                                    | (none)                                                                    |
+| 1   | `PersonTile`    | The agent itself.                                                                                                       | (none)                                                                    |
+| 2   | `GoalTile`      | `stateChange = "win!"` ends the episode.                                                                                | (none)                                                                    |
+| 3   | `DrillTile`     | `stateChange = "drill"` — agent now carries drill.                                                                      | `"picked up drill"`                                                       |
+| 4   | `RockTile`      | `collision = True`. `condBehave("drill")` clears collision; `condBehave("dynamite")` clears collision and resets state. | `"drilled through a rock"`, `"blasted through a rock"`, `"bumped a rock"` |
+| 5   | `WallTile`      | `collision = True` permanently.                                                                                         | `"bumped a wall"`                                                         |
+| 6   | `DynamiteTile`  | `stateChange = "dynamite"` — agent carries dynamite, consumed on next rock.                                             | `"picked up dynamite"`                                                    |
+| 7   | `CountdownTile` | `collision = True`; bumping decrements `count` (starts at 3); becomes passable at `count == 0`.                         | `"reduced count to N"`, `"countdown exhausted, tile is passable"`         |
+| 8   | `ReverseTile`   | `stateChange = "reverse"` — inverts movement direction (`u`→`d`, etc.).                                                 | `"control reversed"`                                                      |
+| 9   | `PitTile`       | `stateChange = "loss"` — entering ends the episode in failure.                                                          | `"fell into a pit"`                                                       |
+| 10  | `TeleportTile`  | Pair of portals; entering one warps the agent to its `linked_coord`.                                                    | `"entered teleport portal"`, `"teleported to [x,y]"`                      |
 
 ### Knowledge Encoding
 
@@ -506,14 +507,14 @@ All agents subclass `Agent` and expose `chooseAction(Env)` returning one of
 - **Search strategy** — DFS, BFS, or no search (random).
 - **Knowledge representation** — tile-ID list, rule names, or case library.
 
-| Agent | Search | Knowledge | Optimal? | Handles Countdown? |
-|-------|--------|-----------|----------|--------------------|
-| `Agent` | None (random) | None | No | Probabilistically |
-| `DFSAgent` | Greedy DFS (Manhattan heuristic) | Tile-ID list | No (greedy) | Yes (fixed) |
-| `BFSAgent` | BFS (with deepcopy) | Tile-ID list | **Yes** | **Yes** |
-| `RuleBasedAgent` | BFS | Rule-name list | Yes | Yes (if rule known) |
-| `CBRAgent` | BFS over cases | Case library | Yes (if cases sufficient) | Partially (case-based) |
-| `LearningCBRAgent` | BFS over learned cases | Empty → grows | Eventually | Eventually |
+| Agent              | Search                           | Knowledge      | Optimal?                  | Handles Countdown?     |
+| ------------------ | -------------------------------- | -------------- | ------------------------- | ---------------------- |
+| `Agent`            | None (random)                    | None           | No                        | Probabilistically      |
+| `DFSAgent`         | Greedy DFS (Manhattan heuristic) | Tile-ID list   | No (greedy)               | Yes (fixed)            |
+| `BFSAgent`         | BFS (with deepcopy)              | Tile-ID list   | **Yes**                   | **Yes**                |
+| `RuleBasedAgent`   | BFS                              | Rule-name list | Yes                       | Yes (if rule known)    |
+| `CBRAgent`         | BFS over cases                   | Case library   | Yes (if cases sufficient) | Partially (case-based) |
+| `LearningCBRAgent` | BFS over learned cases           | Empty → grows  | Eventually                | Eventually             |
 
 ### `Agent` (Random Baseline)
 
@@ -548,12 +549,12 @@ Breadth-first search guarantees the shortest path. Three design hooks:
 Inherits from `BFSAgent`. Constructor accepts a list of rule names from
 `RULE_TILE_MAP`:
 
-| Rule | Tile IDs Unlocked |
-|------|-------------------|
-| `drill_rock` | 3, 4 |
-| `dynamite_rock` | 6, 4 |
-| `countdown` | 7 |
-| `reverse` | 8 |
+| Rule            | Tile IDs Unlocked |
+| --------------- | ----------------- |
+| `drill_rock`    | 3, 4              |
+| `dynamite_rock` | 6, 4              |
+| `countdown`     | 7                 |
+| `reverse`       | 8                 |
 
 Always implicitly includes `BASE_TILE_KNOWLEDGE = [0, 1, 2, 5]` (empty,
 person, goal, wall).
@@ -625,6 +626,7 @@ P(knows | E) = ─────────────────────�
 ```
 
 Where:
+
 - `P(evidence | knows) = 0.9` — pessimistic per
   [D10](#d10-bayesian-update-with-pessimistic-pevidence--knows--09).
 - `P(evidence | unknown)` is the multinomial random-walk probability
@@ -646,18 +648,18 @@ the total number of equally likely random walks.
 
 ### Per-Competency Inference Rules
 
-| Competency | Evidence Trigger | Inference |
-|------------|------------------|-----------|
-| `path` | Agent reaches goal in fewer moves than random would. | High posterior. |
-| `oobCollision` | `"oob collision caused bump"` in log. | Drop to 0.1. |
-| `rockCollision` | `"bumped a rock"` in log. | Drop to 0.1; otherwise upgrade by lucky-avoidance odds. |
-| `wallCollision` | `"bumped a wall"` in log. | Same pattern as rocks. |
-| `drill` | `"picked up drill"` followed by `"drilled through a rock"`. | Update by random-rock-hit odds. |
-| `blast` | `"picked up dynamite"` then `"blasted through a rock"`, no later `"bumped a rock"`. | Same pattern. |
-| `countdown` | Two `"reduced count to N"` followed by `"countdown exhausted"`. | Joint probability of all 3 bumps occurring randomly. |
-| `reverseMovement` | `"control reversed"` and goal still reached. | Posterior on goal-hitting after reversal. |
-| `pit` | `"fell into a pit"` → drops to 0.1; absence → upgraded. | |
-| `teleport` | `"entered teleport portal"`. | Standard upgrade. |
+| Competency        | Evidence Trigger                                                                    | Inference                                               |
+| ----------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `path`            | Agent reaches goal in fewer moves than random would.                                | High posterior.                                         |
+| `oobCollision`    | `"oob collision caused bump"` in log.                                               | Drop to 0.1.                                            |
+| `rockCollision`   | `"bumped a rock"` in log.                                                           | Drop to 0.1; otherwise upgrade by lucky-avoidance odds. |
+| `wallCollision`   | `"bumped a wall"` in log.                                                           | Same pattern as rocks.                                  |
+| `drill`           | `"picked up drill"` followed by `"drilled through a rock"`.                         | Update by random-rock-hit odds.                         |
+| `blast`           | `"picked up dynamite"` then `"blasted through a rock"`, no later `"bumped a rock"`. | Same pattern.                                           |
+| `countdown`       | Two `"reduced count to N"` followed by `"countdown exhausted"`.                     | Joint probability of all 3 bumps occurring randomly.    |
+| `reverseMovement` | `"control reversed"` and goal still reached.                                        | Posterior on goal-hitting after reversal.               |
+| `pit`             | `"fell into a pit"` → drops to 0.1; absence → upgraded.                             |                                                         |
+| `teleport`        | `"entered teleport portal"`.                                                        | Standard upgrade.                                       |
 
 ### Per-Map Filtering
 
@@ -686,17 +688,17 @@ print accuracy summary
 
 ### Agent Roster
 
-| Agent | Ground-Truth Competencies |
-|-------|---------------------------|
-| `DFS-full` | All 10 |
-| `BFS-full` | All 10 |
-| `Rule-all` | path + 4 collisions + drill + blast + countdown + reverse |
-| `Rule-drill-only` | path + 4 collisions + drill |
-| `Rule-none` | path + 4 collisions only |
-| `CBR-full` | path + 4 collisions + drill + blast + countdown + reverse |
-| `CBR-no-drill` | path + wall/oob collisions + blast + countdown + reverse |
-| `Learning-CBR` | grows over runs |
-| `Random` | none |
+| Agent             | Ground-Truth Competencies                                 |
+| ----------------- | --------------------------------------------------------- |
+| `DFS-full`        | All 10                                                    |
+| `BFS-full`        | All 10                                                    |
+| `Rule-all`        | path + 4 collisions + drill + blast + countdown + reverse |
+| `Rule-drill-only` | path + 4 collisions + drill                               |
+| `Rule-none`       | path + 4 collisions only                                  |
+| `CBR-full`        | path + 4 collisions + drill + blast + countdown + reverse |
+| `CBR-no-drill`    | path + wall/oob collisions + blast + countdown + reverse  |
+| `Learning-CBR`    | grows over runs                                           |
+| `Random`          | none                                                      |
 
 ### Classification Thresholds
 
@@ -715,22 +717,22 @@ designed to test specific rules in three modes: **not involved**,
 **optional**, and **required**. Full descriptions in
 [tileMaps/mapDict.md](tileMaps/mapDict.md).
 
-| Map | Tiles | Tests | Required Rule? |
-|-----|-------|-------|----------------|
-| env_1 | Wall, Rock, Drill | drill+rock interaction | optional |
-| env_2 | Wall, Rock, Dynamite | dynamite+rock | optional |
-| env_3 | Reverse | reverse navigation | optional |
-| env_4 | Wall, Countdown | countdown bump-through | optional |
-| env_5 | (empty) | basic pathfinding only | — |
-| env_6 | Rock | rock as pure obstacle | — |
-| env_7 | Drill, Rock | drill helps but not required | optional |
-| env_8 | Rock, Drill | drill required for solution | **required** |
-| env_9 | Wall | wall navigation | — |
-| env_10 | Wall, Reverse | reverse required | **required** |
-| env_11 | Rock, Dynamite | dynamite required | **required** |
-| env_12 | Wall, Countdown | countdown required | **required** |
-| env_13 | (extension) | additional scenarios | — |
-| env_14 | (extension) | additional scenarios | — |
+| Map    | Tiles                | Tests                        | Required Rule? |
+| ------ | -------------------- | ---------------------------- | -------------- |
+| env_1  | Wall, Rock, Drill    | drill+rock interaction       | optional       |
+| env_2  | Wall, Rock, Dynamite | dynamite+rock                | optional       |
+| env_3  | Reverse              | reverse navigation           | optional       |
+| env_4  | Wall, Countdown      | countdown bump-through       | optional       |
+| env_5  | (empty)              | basic pathfinding only       | —              |
+| env_6  | Rock                 | rock as pure obstacle        | —              |
+| env_7  | Drill, Rock          | drill helps but not required | optional       |
+| env_8  | Rock, Drill          | drill required for solution  | **required**   |
+| env_9  | Wall                 | wall navigation              | —              |
+| env_10 | Wall, Reverse        | reverse required             | **required**   |
+| env_11 | Rock, Dynamite       | dynamite required            | **required**   |
+| env_12 | Wall, Countdown      | countdown required           | **required**   |
+| env_13 | (extension)          | additional scenarios         | —              |
+| env_14 | (extension)          | additional scenarios         | —              |
 
 ### Map File Format
 
@@ -769,25 +771,25 @@ environment created...
 
 ### Per-Action Lines
 
-| Line | Emitted By | Trigger |
-|------|------------|---------|
-| `performed action: <u/d/l/r>` | `Environment.performAction` | every action |
-| `oob collision caused bump` | `tryMove` | move out of grid |
-| `collision caused bump with<name>` | `tryMove` | hit collidable tile |
-| `picked up drill` | `DrillTile.condBehave` | step on drill |
-| `picked up dynamite` | `DynamiteTile.condBehave` | step on dynamite |
-| `drilled through a rock` | `RockTile.condBehave("drill")` | rock entered with drill |
-| `blasted through a rock` | `RockTile.condBehave("dynamite")` | rock entered with dynamite |
-| `bumped a rock` / `bumped a wall` | tile `condBehave` | hit collision tile without tool |
-| `reduced count to N` | `CountdownTile.condBehave` | countdown bump |
-| `countdown exhausted, tile is passable` | `CountdownTile.condBehave` | third bump |
-| `control reversed` | `ReverseTile.condBehave` | step on reverse |
-| `fell into a pit` | `PitTile.condBehave` | step on pit |
-| `entered teleport portal` | `TeleportTile.condBehave` | step on portal |
-| `teleported to [x,y]` | `Environment.tryMove` | post-teleport translation |
-| `coordinates: [x,y]` | `performAction` post-step | every action |
-| `distance to goal: N` | `performAction` post-step | every action |
-| `agent state: <s>` | `performAction` post-step | every action |
+| Line                                    | Emitted By                        | Trigger                         |
+| --------------------------------------- | --------------------------------- | ------------------------------- |
+| `performed action: <u/d/l/r>`           | `Environment.performAction`       | every action                    |
+| `oob collision caused bump`             | `tryMove`                         | move out of grid                |
+| `collision caused bump with<name>`      | `tryMove`                         | hit collidable tile             |
+| `picked up drill`                       | `DrillTile.condBehave`            | step on drill                   |
+| `picked up dynamite`                    | `DynamiteTile.condBehave`         | step on dynamite                |
+| `drilled through a rock`                | `RockTile.condBehave("drill")`    | rock entered with drill         |
+| `blasted through a rock`                | `RockTile.condBehave("dynamite")` | rock entered with dynamite      |
+| `bumped a rock` / `bumped a wall`       | tile `condBehave`                 | hit collision tile without tool |
+| `reduced count to N`                    | `CountdownTile.condBehave`        | countdown bump                  |
+| `countdown exhausted, tile is passable` | `CountdownTile.condBehave`        | third bump                      |
+| `control reversed`                      | `ReverseTile.condBehave`          | step on reverse                 |
+| `fell into a pit`                       | `PitTile.condBehave`              | step on pit                     |
+| `entered teleport portal`               | `TeleportTile.condBehave`         | step on portal                  |
+| `teleported to [x,y]`                   | `Environment.tryMove`             | post-teleport translation       |
+| `coordinates: [x,y]`                    | `performAction` post-step         | every action                    |
+| `distance to goal: N`                   | `performAction` post-step         | every action                    |
+| `agent state: <s>`                      | `performAction` post-step         | every action                    |
 
 The Stealth Assessor pattern-matches these strings to extract evidence.
 Any change to a log message will require the assessor's checks to be
@@ -799,23 +801,23 @@ updated in lockstep.
 
 ### Move Counts on env_1 (drill optional)
 
-| Agent | Moves | Path Taken |
-|-------|-------|------------|
-| `BFSAgent` (full) | 8 | direct route via drill+rocks |
-| `DFSAgent` (full) | 13 | greedy heuristic finds suboptimal path |
-| `RuleBasedAgent("drill_rock")` | 8 | optimal — same as BFS |
-| `RuleBasedAgent([])` | 12 | detours around rocks |
-| `CBRAgent` (full lib) | 8 | optimal — uses cases for drill+rock |
-| `CBRAgent` (no drill cases) | 12 | detours, equivalent to no-rule agent |
+| Agent                          | Moves | Path Taken                             |
+| ------------------------------ | ----- | -------------------------------------- |
+| `BFSAgent` (full)              | 8     | direct route via drill+rocks           |
+| `DFSAgent` (full)              | 13    | greedy heuristic finds suboptimal path |
+| `RuleBasedAgent("drill_rock")` | 8     | optimal — same as BFS                  |
+| `RuleBasedAgent([])`           | 12    | detours around rocks                   |
+| `CBRAgent` (full lib)          | 8     | optimal — uses cases for drill+rock    |
+| `CBRAgent` (no drill cases)    | 12    | detours, equivalent to no-rule agent   |
 
 ### Countdown Maps (env_4, env_12)
 
-| Agent | env_4 | env_12 |
-|-------|-------|--------|
-| `DFSAgent` (full) | 24 moves ✓ | 7 moves ✓ |
-| `BFSAgent` (full) | optimal ✓ | optimal ✓ |
+| Agent                                     | env_4          | env_12         |
+| ----------------------------------------- | -------------- | -------------- |
+| `DFSAgent` (full)                         | 24 moves ✓     | 7 moves ✓      |
+| `BFSAgent` (full)                         | optimal ✓      | optimal ✓      |
 | `RuleBasedAgent` without `countdown` rule | fail (timeout) | fail (timeout) |
-| `RuleBasedAgent` with `countdown` rule | ✓ | ✓ |
+| `RuleBasedAgent` with `countdown` rule    | ✓              | ✓              |
 
 The countdown column demonstrates partial-knowledge differentiation: an
 agent that does not have the `countdown` rule cannot solve env_12 because
@@ -929,4 +931,4 @@ python3 StealthAssesor.py
 
 ---
 
-*CS-B552 Knowledge-Based AI · Indiana University · Spring 2026*
+_CS-B552 Knowledge-Based AI · Indiana University · Spring 2026_
